@@ -1,0 +1,25 @@
+{
+  "name": "值班水手英语 · 会话盲听速通",
+  "short_name": "水手盲听",
+  "description": "值班水手英语场景会话盲听速通工具（五音色离线MP3 + 邪修口诀 + 12张高清看图 + 锁屏磨耳朵合集）",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f3454",
+  "theme_color": "#0f3454",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
