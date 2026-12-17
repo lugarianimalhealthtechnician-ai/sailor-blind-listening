@@ -803,9 +803,7 @@
 
     elProgFill.style.width = `${Math.round((masteredCnt / total) * 100)}%`;
     elProgPill.textContent = `${masteredCnt}/${total}`;
-
-    const qv = VOICE_BY_SLUG[state.voices.q];
-    elHeaderVoiceTag.textContent = `${VOICE_BY_SLUG[state.voices.s1].name}/${VOICE_BY_SLUG[state.voices.s2].name}/${qv.name}`;
+    elHeaderVoiceTag.textContent = '音色';
 
     document.getElementById('cntMust').textContent = DATA.meta.counts.must;
     document.getElementById('cntExtra').textContent = DATA.meta.counts.extra;

@@ -2,15 +2,15 @@
  * - 壳资源 + 12 张高清图：联网优先，断网秒回退离线缓存
  * - 音频资源（含 iOS Safari 必需的 HTTP Range 206 支持）：离线缓存优先，零流量秒播
  */
-const SHELL_CACHE = 'sailor-blind-shell-v1.2';
+const SHELL_CACHE = 'sailor-blind-shell-v1.2.1';
 const MEDIA_CACHE = 'sailor-blind-media-v1';
 
 const CORE_ASSETS = [
   './',
   './index.html',
-  './style.css?v=1.2.0',
-  './app.js?v=1.2.0',
-  './data.js?v=1.2.0',
+  './style.css?v=1.2.1',
+  './app.js?v=1.2.1',
+  './data.js?v=1.2.1',
   './manifest.webmanifest',
   './icons/apple-touch-icon.png',
   './icons/icon-192.png',
