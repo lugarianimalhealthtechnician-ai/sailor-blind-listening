@@ -39,6 +39,7 @@ IMAGES_DIR = BASE_DIR / "images"
 AUDIO_DIR = BASE_DIR / "audio"
 CLIPS_DIR = AUDIO_DIR / "clips"
 SAMPLES_DIR = AUDIO_DIR / "samples"
+CUES_DIR = AUDIO_DIR / "cues"
 PLAYLISTS_DIR = AUDIO_DIR / "playlists"
 DATA_JS_PATH = BASE_DIR / "data.js"
 
@@ -134,6 +135,7 @@ VOICE_PRESETS = [
 ]
 
 SAMPLE_TEXT = "Port ten. Keep a steady course. The pilot is on the bridge."
+QUESTION_CUE_TEXT = "Question."
 
 # 12 张高清看图映射（含 B26 关联 P12）
 IMAGE_MAP = {
@@ -333,11 +335,13 @@ async def synth_one(text: str, voice_id: str, out_path: Path, sem: asyncio.Semap
 async def generate_all_tts(unique_clips: Dict[str, str], voices_to_build: List[dict], concurrency: int = 8) -> None:
     sem = asyncio.Semaphore(concurrency)
 
-    # 1. 试听样本
+    # 1. 试听样本 + "Question." 提问前隔断音频
     sample_tasks = []
     for v in voices_to_build:
         out_path = SAMPLES_DIR / f"{v['slug']}.mp3"
         sample_tasks.append((v["slug"], "SAMPLE", synth_one(SAMPLE_TEXT, v["id"], out_path, sem)))
+        cue_path = CUES_DIR / f"question_{v['slug']}.mp3"
+        sample_tasks.append((v["slug"], "CUE_Q", synth_one(QUESTION_CUE_TEXT, v["id"], cue_path, sem)))
 
     # 2. 全库去重短句 × 5 个音色
     tasks = []
@@ -515,8 +519,9 @@ def build_playlists(questions: List[dict], s1_slug: str, s2_slug: str, q_slug: s
             pcm = [max(-32767, min(32767, int(v * 32767))) for v in buf]
             return write_wav_samples(tmp_dir / f"{name}.wav", pcm)
 
+        sil_035 = make_silence("sil_035", 0.35)
         sil_045 = make_silence("sil_045", 0.45)
-        sil_080 = make_silence("sil_080", 0.80)
+        sil_065 = make_silence("sil_065", 0.65)
         sil_300 = make_silence("sil_300", 3.00)
         sil_160 = make_silence("sil_160", 1.60)
         sil_025 = make_silence("sil_025", 0.25)
@@ -524,6 +529,13 @@ def build_playlists(questions: List[dict], s1_slug: str, s2_slug: str, q_slug: s
         cue_start = make_chime("cue_start", [(587.33, 0.0, 0.14), (783.99, 0.09, 0.16)])
         # 轻单音提示（3 秒抢答结束，即将播标准答案：A5）
         cue_ans = make_chime("cue_ans", [(880.0, 0.0, 0.16)])
+
+        # 考官 "Question." 隔断音 WAV
+        q_cue_src = CUES_DIR / f"question_{q_slug}.mp3"
+        if not q_cue_src.exists():
+            raise FileNotFoundError(f"缺少 Question 隔断音频: {q_cue_src}")
+        q_cue_wav = tmp_dir / f"cue_question_{q_slug}.wav"
+        run_ffmpeg(["-i", str(q_cue_src), "-ar", "24000", "-ac", "1", "-c:a", "pcm_s16le", str(q_cue_wav)])
 
         def get_wav(voice_slug: str, cid: str) -> Path:
             key = (voice_slug, cid)
@@ -551,6 +563,7 @@ def build_playlists(questions: List[dict], s1_slug: str, s2_slug: str, q_slug: s
 
             for q in items:
                 clips = q["clips"]
+                has_dlg = bool(clips["s1"] or clips["s2"])
                 add_wav(cue_start)
                 add_wav(sil_025)
                 if clips["s1"]:
@@ -558,8 +571,11 @@ def build_playlists(questions: List[dict], s1_slug: str, s2_slug: str, q_slug: s
                     add_wav(sil_045)
                 if clips["s2"]:
                     add_wav(get_wav(s2_slug, clips["s2"]))
-                    add_wav(sil_080)
+                    add_wav(sil_065)
                 if clips["q"]:
+                    if has_dlg:
+                        add_wav(q_cue_wav)
+                        add_wav(sil_035)
                     add_wav(get_wav(q_slug, clips["q"]))
                 # 静音停顿 3 秒抢答
                 add_wav(sil_300)
@@ -621,7 +637,11 @@ def build_playlists(questions: List[dict], s1_slug: str, s2_slug: str, q_slug: s
 
 def write_data_js(raw_data: dict, questions: List[dict], playlists: List[dict], default_voices: dict) -> None:
     voices_out = [
-        {**v, "sample": f"audio/samples/{v['slug']}.mp3"}
+        {
+            **v,
+            "sample": f"audio/samples/{v['slug']}.mp3",
+            "questionCue": f"audio/cues/question_{v['slug']}.mp3",
+        }
         for v in VOICES
     ]
     payload = {

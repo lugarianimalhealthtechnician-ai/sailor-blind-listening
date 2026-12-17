@@ -14,22 +14,30 @@
   const VOICE_BY_SLUG = Object.fromEntries(DATA.voices.map((v) => [v.slug, v]));
   const IS_HTTP = location.protocol === 'http:' || location.protocol === 'https:';
 
-  // 20ms 静音 WAV（用于 iOS Safari 首次点击同步解锁 <audio> 播放权限）
   const SILENT_WAV_URI =
     'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
 
+  const ICON_PLAY =
+    '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>';
+  const ICON_STOP =
+    '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="5" width="14" height="14" rx="2.5"/></svg>';
+  const ICON_VOL =
+    '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>';
+  const ICON_HEADSET =
+    '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3z"/><path d="M3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>';
+
   const SUB_FILTERS = {
     must: [
-      { key: 'all', label: '全部必过' },
-      { key: '必过·瞭望舵令航向', label: '瞭望舵令航向' },
+      { key: 'all', label: '全部' },
+      { key: '必过·瞭望舵令航向', label: '瞭望舵令' },
       { key: '必过·锚泊靠离泊应急', label: '锚泊应急' },
       { key: '必过·职位寻人登轮', label: '职位寻人' },
       { key: '必过·来访官员', label: '来访官员' },
     ],
     extra: [
-      { key: 'all', label: '全部拓展' },
-      { key: '拓展·锚链起锚系解缆', label: '锚链起锚系解缆' },
-      { key: '拓展·船名日期问路日常', label: '船名问路日常' },
+      { key: 'all', label: '全部' },
+      { key: '拓展·锚链起锚系解缆', label: '锚链起锚' },
+      { key: '拓展·船名日期问路日常', label: '船名日常' },
     ],
   };
 
@@ -80,14 +88,12 @@
     } catch (_) {}
   }
 
-  // 运行态
   let queue = [];
   let cursor = 0;
-  let revealStage = 0;      // 0=盲听隐藏, 1=显示触发词+邪修口诀, 2=展开完整对话+答案
-  let autoplayLoop = false; // 网页自动连播模式
+  let revealStage = 0;      // 0=盲听, 1=口诀提示, 2=全文与答案
+  let autoplayLoop = false;
   let activeGuideTab = 'rules';
 
-  // 音频控制
   const mainAudio = document.getElementById('mainAudio');
   const sampleAudio = document.getElementById('sampleAudio');
   let audioCtx = null;
@@ -98,15 +104,12 @@
   let isPlaying = false;
   let activeSpeaker = null; // 's1' | 's2' | 'q' | 'a' | null
 
-  // iOS Safari 无缝单轨合成 WAV 缓存（解决移动端切音断顿与 setTimeout 被挂起）
-  const decodedCache = new Map();  // url -> Float32Array (24kHz mono)
-  const stitchedCache = new Map(); // cacheKey -> { url, timeline, totalSec }
+  const decodedCache = new Map();
+  const stitchedCache = new Map();
   const STITCH_SR = 24000;
 
-  // DOM 缓存
   const elProgFill = document.getElementById('progFill');
-  const elProgMastered = document.getElementById('progMastered');
-  const elProgWrong = document.getElementById('progWrong');
+  const elProgPill = document.getElementById('progPill');
   const elHeaderVoiceTag = document.getElementById('headerVoiceTag');
   const elSubFilterBar = document.getElementById('subFilterBar');
   const elCardStage = document.getElementById('cardStage');
@@ -118,7 +121,7 @@
     elToast.textContent = msg;
     elToast.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => elToast.classList.remove('show'), 2200);
+    toastTimer = setTimeout(() => elToast.classList.remove('show'), 2000);
   }
 
   function escapeHtml(str) {
@@ -132,10 +135,7 @@
   function highlightTrigger(questionText, trigger) {
     const safeQ = escapeHtml(questionText);
     if (!trigger) return safeQ;
-    const parts = trigger
-      .split('/')
-      .map((s) => s.trim())
-      .filter((s) => s.length >= 2);
+    const parts = trigger.split('/').map((s) => s.trim()).filter((s) => s.length >= 2);
     let out = safeQ;
     let matched = false;
     for (const p of parts) {
@@ -146,10 +146,7 @@
       }
     }
     if (!matched) {
-      const words = trigger
-        .split(/[\s/]+/)
-        .map((s) => s.trim())
-        .filter((s) => s.length >= 2);
+      const words = trigger.split(/[\s/]+/).map((s) => s.trim()).filter((s) => s.length >= 2);
       for (const w of words) {
         const re = new RegExp(`\\b(${w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})\\b`, 'ig');
         out = out.replace(re, '<span class="trig-hl">$1</span>');
@@ -162,6 +159,11 @@
     return `./audio/clips/${voiceSlug}/${clipId}.mp3`;
   }
 
+  function questionCueUrl(voiceSlug) {
+    const v = VOICE_BY_SLUG[voiceSlug];
+    return `./${(v && v.questionCue) || `audio/cues/question_${voiceSlug}.mp3`}`;
+  }
+
   function applyPlaybackRate(audioEl) {
     audioEl.playbackRate = state.speed;
     if ('preservesPitch' in audioEl) audioEl.preservesPitch = true;
@@ -171,7 +173,6 @@
   mainAudio.addEventListener('loadedmetadata', () => applyPlaybackRate(mainAudio));
   mainAudio.addEventListener('play', () => applyPlaybackRate(mainAudio));
 
-  // iOS Safari 首次手势同步解锁 AudioContext 与 <audio>
   function ensureAudioContext() {
     if (!audioCtx && (window.AudioContext || window.webkitAudioContext)) {
       const Ctx = window.AudioContext || window.webkitAudioContext;
@@ -198,12 +199,9 @@
     } catch (_) {}
   }
 
-  // 将任意采样率 AudioBuffer 重采样到 24kHz 单声道 Float32Array
   function resampleToMono(audioBuffer, targetSr) {
     const ch0 = audioBuffer.getChannelData(0);
-    if (audioBuffer.sampleRate === targetSr) {
-      return new Float32Array(ch0);
-    }
+    if (audioBuffer.sampleRate === targetSr) return new Float32Array(ch0);
     const ratio = audioBuffer.sampleRate / targetSr;
     const outLen = Math.max(1, Math.round(ch0.length / ratio));
     const out = new Float32Array(outLen);
@@ -262,8 +260,8 @@
     writeStr(8, 'WAVE');
     writeStr(12, 'fmt ');
     view.setUint32(16, 16, true);
-    view.setUint16(20, 1, true); // PCM
-    view.setUint16(22, 1, true); // mono
+    view.setUint16(20, 1, true);
+    view.setUint16(22, 1, true);
     view.setUint32(24, sampleRate, true);
     view.setUint32(28, sampleRate * 2, true);
     view.setUint16(32, 2, true);
@@ -283,16 +281,22 @@
     return `${q.id}|${state.voices.s1}|${state.voices.s2}|${state.voices.q}|${includeLoopAnswer ? 'loop' : 'full'}`;
   }
 
-  // 把一道题的 S1→停顿→S2→停顿→Q（或连播模式下的 +3秒静音+提示音+标准答案）拼成一条单轨 WAV Blob
+  // 对话题单轨合成：S1 → 0.45s → S2 → 0.65s → "Question." → 0.35s → 考官Q（连播模式再接 3s静音+提示音+答案）
   async function getStitchedTrack(q, includeLoopAnswer) {
     if (!IS_HTTP || !(window.AudioContext || window.webkitAudioContext)) return null;
     const key = stitchKey(q, includeLoopAnswer);
     if (stitchedCache.has(key)) return stitchedCache.get(key);
 
+    const hasDlg = Boolean(q.clips.s1 || q.clips.s2);
     const segDefs = [];
     if (q.clips.s1) segDefs.push({ role: 's1', url: clipUrl(state.voices.s1, q.clips.s1), gapAfter: 0.45 });
-    if (q.clips.s2) segDefs.push({ role: 's2', url: clipUrl(state.voices.s2, q.clips.s2), gapAfter: 0.75 });
-    if (q.clips.q) segDefs.push({ role: 'q', url: clipUrl(state.voices.q, q.clips.q), gapAfter: 0 });
+    if (q.clips.s2) segDefs.push({ role: 's2', url: clipUrl(state.voices.s2, q.clips.s2), gapAfter: 0.65 });
+    if (q.clips.q) {
+      if (hasDlg) {
+        segDefs.push({ role: 'q', url: questionCueUrl(state.voices.q), gapAfter: 0.35 });
+      }
+      segDefs.push({ role: 'q', url: clipUrl(state.voices.q, q.clips.q), gapAfter: 0 });
+    }
 
     const pcms = await Promise.all(segDefs.map((s) => loadClipPcm(s.url)));
     let ansPcm = null;
@@ -366,7 +370,6 @@
     return entry;
   }
 
-  // 后台静默预热当前题与下一题的合并音轨，确保点击「播放全题」0 毫秒同步响起
   function prewarmCurrentAndNext() {
     if (!IS_HTTP || !(window.AudioContext || window.webkitAudioContext)) return;
     const cur = getCurrentQuestion();
@@ -377,9 +380,7 @@
     if (queue.length > 1) {
       const nextEntry = queue[(cursor + 1) % queue.length];
       const nextQ = nextEntry && QUESTION_BY_ID[nextEntry.id];
-      if (nextQ) {
-        getStitchedTrack(nextQ, autoplayLoop).catch(() => {});
-      }
+      if (nextQ) getStitchedTrack(nextQ, autoplayLoop).catch(() => {});
     }
   }
 
@@ -454,14 +455,13 @@
       const hasDlg = q && (q.clips.s1 || q.clips.s2);
       mainBtn.classList.toggle('playing', isPlaying && activeSpeaker !== 'a');
       if (isPlaying && activeSpeaker !== 'a') {
-        mainBtn.innerHTML = '⏹ 停止播放';
+        mainBtn.innerHTML = `${ICON_STOP}<span>停止播放</span>`;
       } else {
-        mainBtn.innerHTML = hasDlg ? '▶ 播放全题（S1→S2→Q）' : '▶ 播放考官提问 Q';
+        mainBtn.innerHTML = `${ICON_PLAY}<span>${hasDlg ? '播放全题' : '播放考官提问'}</span>`;
       }
     }
-    document.querySelectorAll('.spk-pill').forEach((pill) => {
-      const role = pill.dataset.role;
-      pill.classList.toggle('speaking', isPlaying && activeSpeaker === role);
+    document.querySelectorAll('.spk-step').forEach((pill) => {
+      pill.classList.toggle('speaking', isPlaying && activeSpeaker === pill.dataset.role);
     });
   }
 
@@ -533,7 +533,6 @@
     isPlaying = true;
     updateMediaSession(q);
 
-    // 若非单句直播且尚未有现成合并缓存，同步用静音 WAV 解锁 iOS <audio> 上下文
     if (mode === 'full' && !cachedStitch) {
       unlockIosAudioSync();
     } else {
@@ -541,12 +540,9 @@
     }
 
     try {
-      // 优先走单轨无缝合并 WAV（iOS Safari 100% 不断音、支持息屏与毫秒级角色高亮）
       if (mode === 'full' && IS_HTTP && (window.AudioContext || window.webkitAudioContext)) {
         let track = cachedStitch;
-        if (!track) {
-          track = await getStitchedTrack(q, isLoopMode);
-        }
+        if (!track) track = await getStitchedTrack(q, isLoopMode);
         if (token !== playToken) return;
 
         if (track) {
@@ -602,12 +598,16 @@
         }
       }
 
-      // 单句重播（s1 / s2 / q / a）或本地 file:// 降级顺序播放
+      // 单句点播或本地 file:// 降级顺序播（同样带 Question. 隔断）
+      const hasDlg = Boolean(q.clips.s1 || q.clips.s2);
       const steps = [];
       if (mode === 'full') {
         if (q.clips.s1) steps.push({ role: 's1', url: clipUrl(state.voices.s1, q.clips.s1), pauseAfter: 450 });
-        if (q.clips.s2) steps.push({ role: 's2', url: clipUrl(state.voices.s2, q.clips.s2), pauseAfter: 750 });
-        if (q.clips.q) steps.push({ role: 'q', url: clipUrl(state.voices.q, q.clips.q), pauseAfter: 0 });
+        if (q.clips.s2) steps.push({ role: 's2', url: clipUrl(state.voices.s2, q.clips.s2), pauseAfter: 650 });
+        if (q.clips.q) {
+          if (hasDlg) steps.push({ role: 'q', url: questionCueUrl(state.voices.q), pauseAfter: 350 });
+          steps.push({ role: 'q', url: clipUrl(state.voices.q, q.clips.q), pauseAfter: 0 });
+        }
       } else if (mode === 's1' && q.clips.s1) {
         steps.push({ role: 's1', url: clipUrl(state.voices.s1, q.clips.s1), pauseAfter: 0 });
       } else if (mode === 's2' && q.clips.s2) {
@@ -688,9 +688,7 @@
     }
     let list = DATA.questions.filter((q) => q.module === state.module);
     const sub = state.subFilter[state.module];
-    if (sub && sub !== 'all') {
-      list = list.filter((q) => q.section === sub);
-    }
+    if (sub && sub !== 'all') list = list.filter((q) => q.section === sub);
     return list.map((q) => q.id);
   }
 
@@ -764,9 +762,9 @@
       .some((x) => x.id === q.id);
     if (!alreadySoon && queue.length > 1) {
       queue.splice(insertPos, 0, { id: q.id, requeued: true });
-      showToast(`❌ ${q.id} 已加入错题池，2 题后插队重考`);
+      showToast(`${q.id} 已入错题池，2 题后回炉重考`);
     } else {
-      showToast(`❌ ${q.id} 已加入错题池`);
+      showToast(`${q.id} 已入错题池`);
     }
 
     renderHeaderAndTabs();
@@ -785,15 +783,13 @@
       queue.splice(cursor, 1);
       if (cursor >= queue.length) cursor = 0;
       revealStage = 0;
-      showToast(`✓ ${q.id} 已移出错题池！`);
+      showToast(`${q.id} 已移出错题池`);
       renderAll();
-      if (queue.length > 0 && state.autoPlayOnNext) {
-        playSequence('full');
-      }
+      if (queue.length > 0 && state.autoPlayOnNext) playSequence('full');
       return;
     }
 
-    showToast(wasWrong ? `✓ ${q.id} 错题清零！` : `✓ ${q.id} 秒杀！`);
+    showToast(wasWrong ? `${q.id} 错题清零` : `${q.id} 已秒杀`);
     renderHeaderAndTabs();
     stepCard(1, true);
   }
@@ -806,25 +802,20 @@
     const wrongCnt = Object.keys(state.wrongPool).filter((id) => QUESTION_BY_ID[id]).length;
 
     elProgFill.style.width = `${Math.round((masteredCnt / total) * 100)}%`;
-    elProgMastered.textContent = `已秒杀 ${masteredCnt}/${total}`;
-    elProgWrong.textContent = `错题 ${wrongCnt}`;
+    elProgPill.textContent = `${masteredCnt}/${total}`;
 
-    const s1v = VOICE_BY_SLUG[state.voices.s1];
-    const s2v = VOICE_BY_SLUG[state.voices.s2];
     const qv = VOICE_BY_SLUG[state.voices.q];
-    elHeaderVoiceTag.textContent = `${s1v.name}/${s2v.name}/${qv.name}`;
+    elHeaderVoiceTag.textContent = `${VOICE_BY_SLUG[state.voices.s1].name}/${VOICE_BY_SLUG[state.voices.s2].name}/${qv.name}`;
 
     document.getElementById('cntMust').textContent = DATA.meta.counts.must;
     document.getElementById('cntExtra').textContent = DATA.meta.counts.extra;
     document.getElementById('cntPicture').textContent = DATA.meta.counts.picture;
     document.getElementById('cntWrong').textContent = wrongCnt;
 
-    document.querySelectorAll('#moduleTabs .mod-tab').forEach((btn) => {
+    document.querySelectorAll('#moduleTabs .seg-tab').forEach((btn) => {
       const mod = btn.dataset.module;
       btn.classList.toggle('active', mod === state.module);
-      if (mod === 'wrong') {
-        btn.classList.toggle('has-items', wrongCnt > 0);
-      }
+      if (mod === 'wrong') btn.classList.toggle('has-items', wrongCnt > 0);
     });
   }
 
@@ -861,11 +852,11 @@
       btn.classList.toggle('active', Number(btn.dataset.speed) === state.speed);
     });
     const orderBtn = document.getElementById('btnOrder');
-    orderBtn.textContent = state.shuffle ? '🔀 随机' : '顺序';
+    orderBtn.textContent = state.shuffle ? '随机' : '顺序';
     orderBtn.classList.toggle('on', state.shuffle);
 
     const loopBtn = document.getElementById('btnAutoplay');
-    loopBtn.textContent = autoplayLoop ? '⏸ 停止连播' : '🔁 连播';
+    loopBtn.textContent = autoplayLoop ? '停连播' : '连播';
     loopBtn.classList.toggle('on', autoplayLoop);
   }
 
@@ -877,10 +868,9 @@
       if (state.module === 'wrong') {
         elCardStage.innerHTML = `
           <div class="empty-state">
-            <div class="em-icon">🎉</div>
-            <h3>错题池已清空！</h3>
-            <p>目前没有标记“不会”的题目。去「必过题」盲听刷一轮，遇到卡壳超过 2 秒的直接丢进错题池死磕。</p>
-            <button type="button" class="empty-cta" id="btnGoMust">去刷必过题（57题）</button>
+            <h3>错题池已清空</h3>
+            <p>目前没有标记“不会”的题目，去必过题盲听刷一轮巩固条件反射吧。</p>
+            <button type="button" class="empty-cta" id="btnGoMust">刷必过题（57题）</button>
           </div>`;
         document.getElementById('btnGoMust').onclick = () => {
           state.module = 'must';
@@ -888,7 +878,7 @@
           rebuildQueue(true);
         };
       } else {
-        elCardStage.innerHTML = '<div class="empty-state"><h3>当前筛选暂无题目</h3></div>';
+        elCardStage.innerHTML = '<div class="empty-state"><h3>当前范围暂无题目</h3></div>';
       }
       return;
     }
@@ -900,59 +890,51 @@
     const isMastered = Boolean(state.mastered[q.id]);
     const wrongInfo = state.wrongPool[q.id];
 
-    let imgHtml = '';
-    if (q.image) {
-      imgHtml = `
-        <div class="pic-box">
-          <img src="./${escapeHtml(q.image)}" alt="${escapeHtml(q.category)}" id="cardImg" loading="eager">
-          <span class="pic-zoom-tag">🔍 点图放大</span>
-        </div>`;
-    }
+    const imgHtml = q.image
+      ? `<div class="pic-box"><img src="./${escapeHtml(q.image)}" alt="${escapeHtml(q.category)}" id="cardImg" loading="eager"><span class="pic-zoom-tag">点图放大</span></div>`
+      : '';
 
-    const speakerTrackHtml = hasDlg
-      ? `
-        <div class="speaker-track">
-          <span class="spk-pill" data-role="s1"><i class="dot"></i>S1 · ${escapeHtml(s1v.name)}</span>
-          <span class="spk-arrow">→</span>
-          <span class="spk-pill" data-role="s2"><i class="dot"></i>S2 · ${escapeHtml(s2v.name)}</span>
-          <span class="spk-arrow">→</span>
-          <span class="spk-pill is-q" data-role="q"><i class="dot"></i>考官Q · ${escapeHtml(qv.name)}</span>
+    const speakerBarHtml = hasDlg
+      ? `<div class="speaker-bar">
+          <span class="spk-step" data-role="s1"><i class="dot"></i>S1 ${escapeHtml(s1v.name)}</span>
+          <span class="spk-sep">›</span>
+          <span class="spk-step" data-role="s2"><i class="dot"></i>S2 ${escapeHtml(s2v.name)}</span>
+          <span class="spk-sep">›</span>
+          <span class="spk-step is-q" data-role="q"><i class="dot"></i>Q ${escapeHtml(qv.name)}</span>
         </div>`
-      : `
-        <div class="speaker-track">
-          <span class="spk-pill"><i class="dot"></i>🖼️ 看图辨识</span>
-          <span class="spk-arrow">→</span>
-          <span class="spk-pill is-q" data-role="q"><i class="dot"></i>考官Q · ${escapeHtml(qv.name)}</span>
+      : `<div class="speaker-bar">
+          <span class="spk-step"><i class="dot"></i>看图识场景</span>
+          <span class="spk-sep">›</span>
+          <span class="spk-step is-q" data-role="q"><i class="dot"></i>考官 ${escapeHtml(qv.name)}</span>
         </div>`;
 
-    const audioBtnsHtml = hasDlg
-      ? `
-        <div class="audio-btn-row">
-          <button type="button" class="btn-play-main" id="btnPlayFull">▶ 播放全题（S1→S2→Q）</button>
-          <button type="button" class="btn-play-q" id="btnPlayQ">🎯 只听问句 Q</button>
+    const audioRowHtml = hasDlg
+      ? `<div class="audio-row">
+          <button type="button" class="btn-play-main" id="btnPlayFull">${ICON_PLAY}<span>播放全题</span></button>
+          <button type="button" class="btn-play-q" id="btnPlayQ">只听问句</button>
         </div>`
-      : `
-        <div class="audio-btn-row single">
-          <button type="button" class="btn-play-main" id="btnPlayFull">▶ 播放考官提问 Q</button>
+      : `<div class="audio-row single">
+          <button type="button" class="btn-play-main" id="btnPlayFull">${ICON_PLAY}<span>播放考官提问</span></button>
         </div>`;
 
     let revealHtml = '';
     if (revealStage === 0) {
       revealHtml = `
         <button type="button" class="blind-cover" id="btnCardFlip">
-          <div class="big-icon">🎧</div>
+          ${ICON_HEADSET}
           <div class="cover-title">盲听模式 · 英文已隐藏</div>
-          <div class="cover-sub">听完问句 2 秒内抢答 · 轻点此处亮出「触发词 + 邪修口诀」</div>
+          <div class="cover-sub">听完 Question 后的问句 2 秒内抢答 · 轻点看口诀</div>
         </button>`;
     } else {
       const baodiHtml = (q.baodi || [])
-        .map((b) => `<span class="baodi-pill">✓ ${escapeHtml(b)}也满分</span>`)
+        .map((b) => `<span class="baodi-tag">${escapeHtml(b)}也满分</span>`)
         .join('');
       const hintBlock = `
         <div class="hint-card">
-          <div class="hint-badges">
-            <span class="rule-pill">⚡ 法则 ${escapeHtml(q.rule)}</span>
-            <span class="trigger-pill">触发词：${escapeHtml(q.trigger)}</span>
+          <div class="hint-meta">
+            <span>法则 ${escapeHtml(q.rule)}</span>
+            <span>·</span>
+            <span>触发词：${escapeHtml(q.trigger)}</span>
             ${baodiHtml}
           </div>
           <div class="xiexiu-text">${escapeHtml(q.xiexiu)}</div>
@@ -961,98 +943,90 @@
       if (revealStage === 1) {
         revealHtml = `
           ${hintBlock}
-          <button type="button" class="tap-for-answer" id="btnCardFlip">
-            👀 再点一下：展开完整对话、标准答案与避坑备注 ▾
-          </button>`;
+          <button type="button" class="tap-more" id="btnCardFlip">轻点展开对话、标准答案与备注 ▾</button>`;
       } else {
         const lines = [];
         if (q.s1) {
           lines.push(`
-            <div class="line-row">
+            <button type="button" class="line-btn" data-play="s1">
               <span class="line-tag s1">S1</span>
-              <div class="line-text">${escapeHtml(q.s1)}</div>
-              <button type="button" class="line-mini-play" data-play="s1" title="单听 S1">🔊</button>
-            </div>`);
+              <span class="line-text">${escapeHtml(q.s1)}</span>
+              <span class="line-vol">${ICON_VOL}</span>
+            </button>`);
         }
         if (q.s2) {
           lines.push(`
-            <div class="line-row">
+            <button type="button" class="line-btn" data-play="s2">
               <span class="line-tag s2">S2</span>
-              <div class="line-text">${escapeHtml(q.s2)}</div>
-              <button type="button" class="line-mini-play" data-play="s2" title="单听 S2">🔊</button>
-            </div>`);
+              <span class="line-text">${escapeHtml(q.s2)}</span>
+              <span class="line-vol">${ICON_VOL}</span>
+            </button>`);
         }
         if (!q.s1 && !q.s2 && q.scene) {
           lines.push(`
-            <div class="line-row">
-              <span class="line-tag s2">场景</span>
-              <div class="line-text">${escapeHtml(q.scene)}</div>
+            <div class="line-btn">
+              <span class="line-tag s2">图</span>
+              <span class="line-text">${escapeHtml(q.scene)}</span>
             </div>`);
         }
         lines.push(`
-          <div class="line-row">
+          <button type="button" class="line-btn" data-play="q">
             <span class="line-tag q">Q</span>
-            <div class="line-text q-line">${highlightTrigger(q.question, q.trigger)}</div>
-            <button type="button" class="line-mini-play" data-play="q" title="单听问句 Q">🔊</button>
-          </div>`);
+            <span class="line-text q-line">${highlightTrigger(q.question, q.trigger)}</span>
+            <span class="line-vol">${ICON_VOL}</span>
+          </button>`);
 
         const suppNote = q.supplemented
-          ? '<div class="supp-note">※ 原 PDF 未印对话原文，已按常见机考问法补全 S1/S2 音频对话。</div>'
+          ? '<div class="supp-note">※ 原手册未印对话原文，已补全自然口语对话。</div>'
           : '';
-
-        const tipHtml = q.tip ? `<div class="tip-box">💡 ${escapeHtml(q.tip)}</div>` : '';
+        const tipHtml = q.tip ? `<div class="tip-note">避坑提示：${escapeHtml(q.tip)}</div>` : '';
 
         revealHtml = `
           ${hintBlock}
-          <div class="dialogue-box">
+          <div class="dialogue-list">
             ${lines.join('')}
             ${suppNote}
           </div>
-          <div class="answer-box">
+          <div class="answer-card">
             <div class="answer-main">
               <div class="answer-en">${escapeHtml(q.answer)}</div>
               <div class="answer-cn">${escapeHtml(q.answer_cn)}</div>
             </div>
-            <button type="button" class="btn-play-ans" id="btnPlayAns">🔊 听答案</button>
+            <button type="button" class="btn-ans-audio" id="btnPlayAns" aria-label="播放标准答案">${ICON_VOL}</button>
           </div>
           ${tipHtml}`;
       }
     }
 
     elCardStage.innerHTML = `
-      <article class="quiz-card">
+      <article class="quiz-card" id="quizCard">
         <div class="card-meta">
           <span class="q-id">${escapeHtml(q.id)}</span>
           <span class="q-cat">${escapeHtml(q.category)}</span>
-          ${q.module === 'must' ? '<span class="q-badge-must">零容错必过</span>' : ''}
-          ${entry.requeued ? '<span class="q-badge-requeue">🔁 错题回炉</span>' : ''}
-          ${wrongInfo && !entry.requeued ? `<span class="q-badge-requeue">错 ${wrongInfo.count} 次</span>` : ''}
-          ${isMastered ? '<span class="q-status-dot ok">✓ 已秒杀</span>' : ''}
+          ${q.module === 'must' ? '<span class="q-dot-must">必过</span>' : ''}
+          ${entry.requeued ? '<span class="q-dot-requeue">回炉</span>' : ''}
+          ${wrongInfo && !entry.requeued ? `<span class="q-dot-requeue">错${wrongInfo.count}次</span>` : ''}
+          ${isMastered ? '<span class="q-dot-tag">已秒杀</span>' : ''}
           <span class="q-index">${cursor + 1} / ${queue.length}</span>
         </div>
         ${imgHtml}
-        <div class="audio-stage">
-          ${speakerTrackHtml}
-          ${audioBtnsHtml}
-          <div class="countdown-box hidden" id="countdownBox">
-            <div class="countdown-head">
-              <span>⚡ 3 秒抢答时间（马上开口说答案！）</span>
-              <span id="countdownNum">3.0s</span>
-            </div>
-            <div class="countdown-track"><div class="countdown-fill" id="countdownFill"></div></div>
+        ${speakerBarHtml}
+        ${audioRowHtml}
+        <div class="countdown-box hidden" id="countdownBox">
+          <div class="countdown-head">
+            <span>3 秒抢答倒计时</span>
+            <span id="countdownNum">3.0s</span>
           </div>
+          <div class="countdown-track"><div class="countdown-fill" id="countdownFill"></div></div>
         </div>
-        <div class="reveal-zone">${revealHtml}</div>
+        ${revealHtml}
       </article>`;
 
     const btnPlayFull = document.getElementById('btnPlayFull');
     if (btnPlayFull) {
       btnPlayFull.onclick = () => {
-        if (isPlaying && activeSpeaker !== 'a') {
-          stopAudio(false);
-        } else {
-          playSequence('full');
-        }
+        if (isPlaying && activeSpeaker !== 'a') stopAudio(false);
+        else playSequence('full');
       };
     }
     const btnPlayQ = document.getElementById('btnPlayQ');
@@ -1061,11 +1035,41 @@
     if (btnPlayAns) btnPlayAns.onclick = () => playSequence('a');
     const btnCardFlip = document.getElementById('btnCardFlip');
     if (btnCardFlip) btnCardFlip.onclick = () => advanceReveal();
-    elCardStage.querySelectorAll('.line-mini-play').forEach((btn) => {
+    elCardStage.querySelectorAll('.line-btn[data-play]').forEach((btn) => {
       btn.onclick = () => playSequence(btn.dataset.play);
     });
     const cardImg = document.getElementById('cardImg');
     if (cardImg) cardImg.onclick = () => openLightbox(`./${q.image}`);
+
+    // 左右轻滑切题（仅清晰水平滑动 > 65px 触发，不干扰上下滚动）
+    const cardEl = document.getElementById('quizCard');
+    if (cardEl) {
+      let sx = 0;
+      let sy = 0;
+      cardEl.addEventListener(
+        'touchstart',
+        (e) => {
+          if (e.touches.length === 1) {
+            sx = e.touches[0].clientX;
+            sy = e.touches[0].clientY;
+          }
+        },
+        { passive: true }
+      );
+      cardEl.addEventListener(
+        'touchend',
+        (e) => {
+          if (!sx || e.changedTouches.length !== 1) return;
+          const dx = e.changedTouches[0].clientX - sx;
+          const dy = e.changedTouches[0].clientY - sy;
+          sx = 0;
+          if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.6) {
+            stepCard(dx < 0 ? 1 : -1, true);
+          }
+        },
+        { passive: true }
+      );
+    }
 
     updatePlayingVisuals();
     prewarmCurrentAndNext();
@@ -1093,7 +1097,7 @@
         <div class="dock-inner">
           <div class="dock-row single-nav">
             <button type="button" class="dock-btn nav-arrow" id="dockPrev" aria-label="上一题">‹</button>
-            <button type="button" class="dock-btn flip-hint" id="dockFlip">⚡ 亮出触发词 + 邪修口诀</button>
+            <button type="button" class="dock-btn flip-hint" id="dockFlip">查看邪修口诀</button>
             <button type="button" class="dock-btn nav-arrow" id="dockNext" aria-label="下一题">›</button>
           </div>
         </div>`;
@@ -1103,7 +1107,7 @@
         <div class="dock-inner">
           <div class="dock-row single-nav">
             <button type="button" class="dock-btn nav-arrow" id="dockPrev" aria-label="上一题">‹</button>
-            <button type="button" class="dock-btn flip-ans" id="dockFlip">👀 展开对话与标准答案</button>
+            <button type="button" class="dock-btn flip-ans" id="dockFlip">核对完整答案</button>
             <button type="button" class="dock-btn nav-arrow" id="dockNext" aria-label="下一题">›</button>
           </div>
         </div>`;
@@ -1113,8 +1117,8 @@
         <div class="dock-inner">
           <div class="dock-row triple">
             <button type="button" class="dock-btn nav-arrow" id="dockPrev" aria-label="上一题">‹</button>
-            <button type="button" class="dock-btn mark-wrong" id="dockWrong">❌ 不会·回炉</button>
-            <button type="button" class="dock-btn mark-ok" id="dockOk">✓ 秒杀·下一题</button>
+            <button type="button" class="dock-btn mark-wrong" id="dockWrong">不会 · 回炉</button>
+            <button type="button" class="dock-btn mark-ok" id="dockOk">✓ 秒杀</button>
             <button type="button" class="dock-btn nav-arrow" id="dockNext" aria-label="下一题">›</button>
           </div>
         </div>`;
@@ -1138,6 +1142,7 @@
 
   function getActiveVoiceClipUrls() {
     const urls = new Set();
+    urls.add(new URL(questionCueUrl(state.voices.q), location.href).href);
     for (const q of DATA.questions) {
       if (q.clips.s1) urls.add(new URL(clipUrl(state.voices.s1, q.clips.s1), location.href).href);
       if (q.clips.s2) urls.add(new URL(clipUrl(state.voices.s2, q.clips.s2), location.href).href);
@@ -1164,14 +1169,14 @@
         if (await cache.match(u)) hit++;
       }
       if (hit === urls.length) {
-        statusEl.textContent = `✓ 当前音色组合已全部离线缓存（${hit}/${urls.length} 条），飞行模式也能秒播！`;
-        btn.textContent = '✓ 已离线就绪（点此重新校验）';
+        statusEl.textContent = `当前音色已全部离线缓存（${hit}/${urls.length} 条），断网也可秒播。`;
+        btn.textContent = '✓ 离线语音已就绪';
       } else {
-        statusEl.textContent = `已缓存 ${hit}/${urls.length} 条语音。Wi-Fi 下点下方按钮存进手机，断网也能顺畅盲听。`;
-        btn.textContent = `📥 缓存当前音色组合（剩余 ${urls.length - hit} 条）`;
+        statusEl.textContent = `已缓存 ${hit}/${urls.length} 条。Wi-Fi 下点下方按钮存进手机。`;
+        btn.textContent = `缓存当前音色（剩余 ${urls.length - hit} 条）`;
       }
     } catch (_) {
-      statusEl.textContent = 'Wi-Fi 下点击下方按钮缓存当前音色语音以支持离线使用。';
+      statusEl.textContent = 'Wi-Fi 下点下方按钮缓存当前音色以支持离线使用。';
     }
   }
 
@@ -1190,8 +1195,6 @@
     let done = 0;
     let failed = 0;
     const cache = await caches.open(MEDIA_CACHE_NAME);
-
-    // 6 路并发缓存，约 3~5 秒完成
     let idx = 0;
     const worker = async () => {
       while (idx < urls.length) {
@@ -1215,15 +1218,11 @@
 
     await Promise.all(Array.from({ length: 6 }, worker));
     btn.disabled = false;
-    if (failed === 0) {
-      showToast('✓ 离线语音缓存完成，断网也能刷！');
-    } else {
-      showToast(`缓存完成，${failed} 条待重试`);
-    }
+    showToast(failed === 0 ? '离线语音缓存完成' : `缓存完成，${failed} 条待重试`);
     refreshOfflineCacheStatus();
   }
 
-  // ==================== 音色设置弹窗 ====================
+  // ==================== 弹窗渲染 ====================
 
   function renderVoiceModal() {
     const presetGrid = document.getElementById('voicePresetGrid');
@@ -1249,14 +1248,14 @@
         renderVoiceModal();
         renderHeaderAndTabs();
         renderCard();
-        showToast(`已切换组合：${p.name}`);
+        showToast(`已切换：${p.name}`);
       };
     });
 
     const roleDefs = [
-      { key: 's1', title: 'S1 第一人', sub: '发令/提问者' },
-      { key: 's2', title: 'S2 第二人', sub: '复诵/来访者' },
-      { key: 'q', title: '考官 Q & A', sub: '提问与答案' },
+      { key: 's1', title: 'S1 第一人', sub: '发令/提问' },
+      { key: 's2', title: 'S2 第二人', sub: '复诵/访客' },
+      { key: 'q', title: '考官 Q&A', sub: '提问与答案' },
     ];
 
     const optionsHtml = (selectedSlug) =>
@@ -1276,7 +1275,7 @@
             <select class="role-select" data-role="${r.key}" aria-label="${r.title}音色">
               ${optionsHtml(state.voices[r.key])}
             </select>
-            <button type="button" class="btn-audition" data-audition="${r.key}">🔊 试听</button>
+            <button type="button" class="btn-audition" data-audition="${r.key}">试听</button>
           </div>`
       )
       .join('');
@@ -1299,28 +1298,25 @@
         if (!v) return;
         stopAudio(false);
         const statusEl = document.getElementById('sampleStatus');
-        statusEl.textContent = `▶ 正在试听：${v.label}（${v.desc}）...`;
+        statusEl.textContent = `正在试听：${v.label}...`;
         sampleAudio.src = `./${v.sample}`;
         applyPlaybackRate(sampleAudio);
         sampleAudio.onended = () => {
-          statusEl.textContent = `✓ 试听完成：${v.label} — "${DATA.meta.sampleText}"`;
+          statusEl.textContent = `试听完成：${v.label}`;
         };
         sampleAudio.onerror = () => {
-          statusEl.textContent = `⚠️ 试听样本加载失败：${v.sample}`;
+          statusEl.textContent = `试听加载失败，请重试`;
         };
         sampleAudio.play().catch(() => {
-          statusEl.textContent = `⚠️ 浏览器阻止了播放，请再点一次试听。`;
+          statusEl.textContent = `请再点一次试听`;
         });
       };
     });
 
-    const dupWarn = document.getElementById('voiceDupWarn');
-    dupWarn.classList.toggle('hidden', state.voices.s1 !== state.voices.s2);
+    document.getElementById('voiceDupWarn').classList.toggle('hidden', state.voices.s1 !== state.voices.s2);
     document.getElementById('chkAutoPlayOnNext').checked = state.autoPlayOnNext;
     refreshOfflineCacheStatus();
   }
-
-  // ==================== 锁屏磨耳朵合集弹窗 ====================
 
   function renderPlaylistsModal() {
     const box = document.getElementById('playlistList');
@@ -1331,9 +1327,9 @@
             <div class="pl-top">
               <div>
                 <div class="pl-title">${escapeHtml(pl.title)}</div>
-                <div class="pl-meta">${escapeHtml(pl.subtitle)} · ⏱ ${escapeHtml(pl.duration)} · ${pl.sizeMB} MB</div>
+                <div class="pl-meta">${escapeHtml(pl.subtitle)} · ${escapeHtml(pl.duration)} · ${pl.sizeMB} MB</div>
               </div>
-              <a class="pl-dl" href="./${escapeHtml(pl.file)}" download="${escapeHtml(pl.downloadName || '')}">⬇ 存手机</a>
+              <a class="pl-dl" href="./${escapeHtml(pl.file)}" download="${escapeHtml(pl.downloadName || '')}">存手机</a>
             </div>
             <audio controls preload="none" playsinline src="./${escapeHtml(pl.file)}"></audio>
           </div>`
@@ -1351,8 +1347,6 @@
     });
   }
 
-  // ==================== 邪修口诀速查弹窗 ====================
-
   function renderGuideModal() {
     document.querySelectorAll('#guideTabs .g-tab').forEach((b) => {
       b.classList.toggle('active', b.dataset.gtab === activeGuideTab);
@@ -1365,7 +1359,7 @@
             <div class="rule-row">
               <span class="rule-no">${escapeHtml(r.no)}</span>
               <div class="rule-main">
-                <div class="rule-trig">问句触发：${escapeHtml(r.trigger)}</div>
+                <div class="rule-trig">触发：${escapeHtml(r.trigger)}</div>
                 <div class="rule-rhyme">${escapeHtml(r.rhyme)}</div>
               </div>
             </div>`
@@ -1375,7 +1369,7 @@
         .map(
           (b) => `
             <div class="baodi-card">
-              <b>🎯 满分保底技：${escapeHtml(b.name)}</b>
+              <b>满分保底技：${escapeHtml(b.name)}</b>
               <div>${escapeHtml(b.detail)}</div>
               <div style="margin-top:4px;opacity:.85">例：${b.examples.map(escapeHtml).join(' ｜ ')}</div>
             </div>`
@@ -1403,26 +1397,23 @@
         )
         .join('');
       box.innerHTML = `
-        <div class="setting-title">最易听混词组红黑榜（千万别答反）</div>
+        <div class="setting-title">易混词组红黑榜</div>
         <table class="conf-table">
           <thead><tr><th>易混词 A</th><th>易混词 B</th></tr></thead>
           <tbody>${confRows}</tbody>
         </table>
-        <div class="setting-title">航向数字逐位读法（禁止读百位数）</div>
+        <div class="setting-title">航向数字逐位读法</div>
         <table class="conf-table">
-          <thead><tr><th>航向</th><th>标准逐位读法</th><th>高频原题</th></tr></thead>
+          <thead><tr><th>航向</th><th>标准逐位读法</th><th>原题</th></tr></thead>
           <tbody>${headRows}</tbody>
         </table>`;
     }
   }
 
-  // ==================== 题目列表弹窗 ====================
-
   function renderListModal() {
     const curQ = getCurrentQuestion();
     const listEl = document.getElementById('questionList');
-    const subEl = document.getElementById('listModalSub');
-    subEl.textContent = `当前范围共 ${queue.length} 题，点击直接跳题盲听`;
+    document.getElementById('listModalSub').textContent = `当前范围共 ${queue.length} 题，轻点跳题`;
 
     const seen = new Set();
     const uniqueEntries = [];
@@ -1449,7 +1440,7 @@
             <span class="ql-id">${escapeHtml(q.id)}</span>
             <div class="ql-mid">
               <div class="ql-q">${escapeHtml(q.category)} · ${escapeHtml(q.question)}</div>
-              <div class="ql-sub">⚡ ${escapeHtml(q.xiexiu)}</div>
+              <div class="ql-sub">${escapeHtml(q.xiexiu)}</div>
             </div>
             ${tag}
           </button>`;
@@ -1470,7 +1461,7 @@
     });
   }
 
-  // ==================== 通用弹窗 & 灯箱 ====================
+  // ==================== 弹窗与灯箱 ====================
 
   function openModal(id) {
     const m = document.getElementById(id);
@@ -1512,8 +1503,6 @@
     });
   });
 
-  // ==================== iOS Safari 桌面安装引导 & Service Worker ====================
-
   function initIosBannerAndPwa() {
     const ua = navigator.userAgent || '';
     const isIos = /iPhone|iPad|iPod/i.test(ua);
@@ -1530,7 +1519,6 @@
         banner.classList.add('hidden');
       };
     }
-
     if (IS_HTTP && 'serviceWorker' in navigator) {
       navigator.serviceWorker.register('./sw.js').catch(() => {});
     }
@@ -1538,7 +1526,7 @@
 
   // ==================== 事件绑定 ====================
 
-  document.querySelectorAll('#moduleTabs .mod-tab').forEach((btn) => {
+  document.querySelectorAll('#moduleTabs .seg-tab').forEach((btn) => {
     btn.onclick = () => {
       state.module = btn.dataset.module;
       saveState();
@@ -1552,7 +1540,7 @@
       saveState();
       applyPlaybackRate(mainAudio);
       syncControlBar();
-      showToast(`已切到 ${state.speed.toFixed(1)}x 倍速`);
+      showToast(`${state.speed.toFixed(1)}x 倍速`);
     };
   });
 
@@ -1560,7 +1548,7 @@
     state.shuffle = !state.shuffle;
     saveState();
     rebuildQueue(false);
-    showToast(state.shuffle ? '🔀 已切换为随机出题' : '已切换为顺序刷题');
+    showToast(state.shuffle ? '已切到随机出题' : '已切到顺序出题');
   };
 
   document.getElementById('btnAutoplay').onclick = () => {
@@ -1570,14 +1558,14 @@
     }
     if (autoplayLoop) {
       stopAudio(false);
-      showToast('已停止自动连播');
+      showToast('已停止连播');
     } else {
       autoplayLoop = true;
       revealStage = 0;
       syncControlBar();
       renderCard();
       renderDock();
-      showToast('🔁 开启网页磨耳朵连播（含 3 秒抢答）');
+      showToast('开启磨耳朵连播（含 3 秒抢答）');
       playSequence('full', true);
     }
   };
@@ -1602,9 +1590,7 @@
     openModal('listModal');
   };
 
-  document.getElementById('btnCacheOffline').onclick = () => {
-    cacheActiveVoiceOffline();
-  };
+  document.getElementById('btnCacheOffline').onclick = () => cacheActiveVoiceOffline();
 
   document.querySelectorAll('#guideTabs .g-tab').forEach((btn) => {
     btn.onclick = () => {
@@ -1621,17 +1607,14 @@
   document.getElementById('btnExport').onclick = () => {
     const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
     const a = document.createElement('a');
-    const day = new Date().toISOString().slice(0, 10);
     a.href = URL.createObjectURL(blob);
-    a.download = `值班水手盲听进度_${day}.json`;
+    a.download = `值班水手盲听进度_${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1500);
-    showToast('已导出本地进度备份');
+    showToast('已导出进度');
   };
 
-  document.getElementById('btnImport').onclick = () => {
-    document.getElementById('importFile').click();
-  };
+  document.getElementById('btnImport').onclick = () => document.getElementById('importFile').click();
 
   document.getElementById('importFile').onchange = (e) => {
     const file = e.target.files && e.target.files[0];
@@ -1640,15 +1623,15 @@
     reader.onload = () => {
       try {
         const parsed = JSON.parse(String(reader.result || '{}'));
-        if (typeof parsed !== 'object' || !parsed) throw new Error('格式无效');
+        if (typeof parsed !== 'object' || !parsed) throw new Error('bad');
         localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
         state = loadState();
         clearStitchedCache();
         renderVoiceModal();
         rebuildQueue(true);
-        showToast('✓ 学习进度导入成功');
+        showToast('进度导入成功');
       } catch (_) {
-        showToast('⚠️ 进度文件格式有误');
+        showToast('进度文件格式有误');
       }
       e.target.value = '';
     };
@@ -1662,7 +1645,7 @@
     state.lastIdByMod = {};
     saveState();
     rebuildQueue(false);
-    showToast('已重置刷题进度');
+    showToast('已重置进度');
   };
 
   document.addEventListener('keydown', (e) => {
@@ -1689,7 +1672,6 @@
     }
   });
 
-  // 初始化启动
   initIosBannerAndPwa();
   rebuildQueue(true);
 })();

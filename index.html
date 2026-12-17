@@ -4,112 +4,101 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="水手盲听">
-  <meta name="theme-color" content="#0f3454">
-  <title>值班水手英语 · 会话盲听速通</title>
+  <meta name="theme-color" content="#f5f7fa">
+  <title>值班水手英语 · 盲听速通</title>
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
-  <link rel="stylesheet" href="./style.css?v=1.1.0">
+  <link rel="stylesheet" href="./style.css?v=1.2.0">
 </head>
 <body>
-  <!-- iPhone 全屏桌面模式顶部刘海/灵动岛海事蓝衔接条 -->
   <div class="ios-status-bleed" aria-hidden="true"></div>
 
   <div class="app-shell">
-    <!-- iPhone Safari 添加到主屏幕提示条（仅 iOS 浏览器未放桌面时显示） -->
+    <!-- iPhone Safari 放桌面轻量提示（仅 iOS 浏览器未放桌面时显示） -->
     <div class="ios-install-banner hidden" id="iosInstallBanner">
-      <div class="ios-install-text">
-        <strong>📱 放到苹果手机桌面：</strong>点 Safari 底部 <b>分享 ⬆️</b> → <b>添加到主屏幕</b>，即可全屏离线刷题
-      </div>
-      <button type="button" class="ios-install-close" id="btnCloseIosTip" aria-label="关闭提示">✕</button>
+      <span>点 Safari 底部 <b>分享</b> → <b>添加到主屏幕</b>，全屏离线刷题</span>
+      <button type="button" class="ios-install-close" id="btnCloseIosTip" aria-label="关闭">✕</button>
     </div>
 
-    <!-- 顶部海事头图栏 -->
-    <header class="top-header">
-      <div class="header-top">
-        <h1 class="brand-title">⚓ 值班水手英语 · 盲听速通</h1>
-        <span class="brand-badge">邪修版</span>
+    <!-- 极简清爽顶栏 -->
+    <header class="top-bar">
+      <div class="top-left">
+        <h1 class="brand-title">水手盲听</h1>
+        <span class="prog-pill" id="progPill">0/90</span>
       </div>
-
-      <div class="header-tools">
-        <button type="button" class="tool-pill tool-voice" id="btnOpenVoice" title="选择分角色音色">
-          <span>🎙️</span><span id="headerVoiceTag">音色</span>
+      <div class="top-actions">
+        <button type="button" class="icon-btn" id="btnOpenVoice" title="朗读音色与离线设置">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg>
+          <span id="headerVoiceTag">音色</span>
         </button>
-        <button type="button" class="tool-pill" id="btnOpenPlaylists" title="锁屏磨耳朵MP3合集">
-          <span>🎧</span><span>磨耳朵</span>
+        <button type="button" class="icon-btn" id="btnOpenPlaylists" title="锁屏磨耳朵合集 MP3">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3z"/><path d="M3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
+          <span>磨耳朵</span>
         </button>
-        <button type="button" class="tool-pill" id="btnOpenGuide" title="邪修口诀与易混速查">
-          <span>⚡</span><span>口诀</span>
+        <button type="button" class="icon-btn" id="btnOpenGuide" title="邪修口诀与易混速查">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          <span>口诀</span>
         </button>
-      </div>
-
-      <div class="prog-wrap">
-        <div class="prog-bar"><i id="progFill"></i></div>
-        <div class="prog-stats">
-          <span id="progMastered">已秒杀 0/90</span>
-          <span class="prog-sep">·</span>
-          <span id="progWrong" class="prog-wrong">错题 0</span>
-        </div>
       </div>
     </header>
 
-    <!-- 模块导航（必过 / 拓展 / 看图 / 错题池） -->
-    <nav class="module-tabs" id="moduleTabs" aria-label="练习模块">
-      <button type="button" class="mod-tab active" data-module="must">
-        <span class="mod-title">必过题</span>
-        <span class="mod-count" id="cntMust">57</span>
+    <!-- 极细总进度条 -->
+    <div class="thin-prog"><i id="progFill"></i></div>
+
+    <!-- iOS 分段式模块切换 -->
+    <nav class="seg-tabs" id="moduleTabs" aria-label="练习模块">
+      <button type="button" class="seg-tab active" data-module="must">
+        <span>必过</span><em id="cntMust">57</em>
       </button>
-      <button type="button" class="mod-tab" data-module="extra">
-        <span class="mod-title">高频拓展</span>
-        <span class="mod-count" id="cntExtra">21</span>
+      <button type="button" class="seg-tab" data-module="extra">
+        <span>拓展</span><em id="cntExtra">21</em>
       </button>
-      <button type="button" class="mod-tab" data-module="picture">
-        <span class="mod-title">看图问答</span>
-        <span class="mod-count" id="cntPicture">12</span>
+      <button type="button" class="seg-tab" data-module="picture">
+        <span>看图</span><em id="cntPicture">12</em>
       </button>
-      <button type="button" class="mod-tab mod-wrong" data-module="wrong">
-        <span class="mod-title">🔥 错题池</span>
-        <span class="mod-count" id="cntWrong">0</span>
+      <button type="button" class="seg-tab seg-wrong" data-module="wrong">
+        <span>错题</span><em id="cntWrong">0</em>
       </button>
     </nav>
 
     <!-- 子分组筛选（仅必过/拓展显示） -->
     <div class="sub-filter-bar" id="subFilterBar"></div>
 
-    <!-- 控制条：倍速 / 顺序 / 网页连播 / 题单 -->
-    <div class="control-strip">
+    <!-- 轻量单行控制栏 -->
+    <div class="util-strip">
       <div class="speed-group" role="group" aria-label="播放倍速">
         <button type="button" class="spd-btn" data-speed="0.8">0.8x</button>
         <button type="button" class="spd-btn active" data-speed="1">1.0x</button>
         <button type="button" class="spd-btn" data-speed="1.2">1.2x</button>
       </div>
-      <div class="ctrl-right">
-        <button type="button" class="ctrl-chip" id="btnOrder" title="切换顺序或随机">顺序</button>
-        <button type="button" class="ctrl-chip" id="btnAutoplay" title="自动连播磨耳朵">🔁 连播</button>
-        <button type="button" class="ctrl-chip" id="btnList" title="查看题目列表">📋 列表</button>
+      <div class="util-right">
+        <button type="button" class="util-btn" id="btnOrder">顺序</button>
+        <button type="button" class="util-btn" id="btnAutoplay">连播</button>
+        <button type="button" class="util-btn" id="btnList">题单</button>
       </div>
     </div>
 
-    <!-- 主刷题卡片区 -->
+    <!-- 主刷题卡片区（支持左右滑动切题） -->
     <main class="stage" id="cardStage"></main>
 
-    <!-- 底部固定拇指操作栏 -->
+    <!-- 底部简洁单手操作坞 -->
     <footer class="bottom-dock" id="bottomDock"></footer>
   </div>
 
-  <!-- 复用单一 <audio> 元素，确保 iOS Safari 与主屏幕 PWA 连续播放稳定不断音 -->
+  <!-- 复用单一 <audio> 元素，确保 iOS Safari 与主屏幕 PWA 稳定不断音 -->
   <audio id="mainAudio" preload="auto" playsinline webkit-playsinline></audio>
   <audio id="sampleAudio" preload="none" playsinline webkit-playsinline></audio>
 
-  <!-- 弹窗 1：音色设置 + iOS 离线缓存 + 进度备份 -->
+  <!-- 弹窗 1：音色与离线设置 -->
   <div class="modal-mask" id="voiceModal" aria-hidden="true">
     <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="voiceModalTitle">
       <div class="modal-head">
         <div>
-          <h2 id="voiceModalTitle">🎙️ 朗读音色与离线设置</h2>
-          <p class="modal-sub">精选三男两女高清 MP3，适配 iPhone 桌面离线秒播</p>
+          <h2 id="voiceModalTitle">朗读音色与离线设置</h2>
+          <p class="modal-sub">精选三男两女离线 MP3 · 支持自由搭配与试听</p>
         </div>
         <button type="button" class="modal-close" data-close="voiceModal" aria-label="关闭">✕</button>
       </div>
@@ -120,31 +109,31 @@
         </div>
 
         <div class="setting-block">
-          <div class="setting-title">分角色自由搭配（点击右侧立即试听）</div>
+          <div class="setting-title">分角色自由搭配</div>
           <div class="role-voice-list" id="roleVoiceList"></div>
           <div class="voice-warn hidden" id="voiceDupWarn">
-            ⚠️ 当前 S1 与 S2 音色相同，建议设为不同音色，盲听更容易区分 first / second speaker。
+            S1 与 S2 当前音色相同，建议设为不同音色以区分第一、第二说话人。
           </div>
-          <div class="sample-status" id="sampleStatus">点击任意角色右侧「试听」，对比五种自然音色。</div>
+          <div class="sample-status" id="sampleStatus">点击右侧「试听」对比五种自然音色。</div>
         </div>
 
         <div class="setting-block" id="offlineCacheBlock">
-          <div class="setting-title">📶 iPhone 离线语音缓存（Wi-Fi 下点一次即可断网刷）</div>
+          <div class="setting-title">iPhone 离线语音缓存</div>
           <div class="offline-box">
-            <div class="offline-status" id="offlineStatus">点下方按钮把当前音色组合的全部 90 题语音存进手机，地铁/海上无网也能秒播。</div>
+            <div class="offline-status" id="offlineStatus">Wi-Fi 下点一次缓存当前音色，断网或飞行模式也能秒播。</div>
             <div class="offline-prog hidden" id="offlineProg"><i id="offlineProgFill"></i></div>
-            <button type="button" class="btn-cache-offline" id="btnCacheOffline">📥 缓存当前音色组合（离线可用）</button>
+            <button type="button" class="btn-cache-offline" id="btnCacheOffline">缓存当前音色（离线可用）</button>
           </div>
         </div>
 
         <div class="setting-block">
-          <div class="setting-title">刷题偏好与进度备份</div>
+          <div class="setting-title">偏好与进度备份</div>
           <label class="toggle-row">
-            <span>切到下一题时自动播放音频</span>
+            <span>切到下一题时自动播放</span>
             <input type="checkbox" id="chkAutoPlayOnNext" checked>
           </label>
           <div class="backup-row">
-            <button type="button" class="sub-btn" id="btnExport">导出进度 JSON</button>
+            <button type="button" class="sub-btn" id="btnExport">导出进度</button>
             <button type="button" class="sub-btn" id="btnImport">导入进度</button>
             <button type="button" class="sub-btn danger" id="btnReset">清空记录</button>
             <input type="file" id="importFile" accept=".json,application/json" hidden>
@@ -159,27 +148,27 @@
     <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="playlistModalTitle">
       <div class="modal-head">
         <div>
-          <h2 id="playlistModalTitle">🎧 锁屏磨耳朵合集 MP3</h2>
-          <p class="modal-sub">对话 → 考官问句 → 静音3秒抢答 → 标准答案</p>
+          <h2 id="playlistModalTitle">锁屏磨耳朵合集 MP3</h2>
+          <p class="modal-sub">对话 → Question → 考官问句 → 停3秒抢答 → 标准答案</p>
         </div>
         <button type="button" class="modal-close" data-close="playlistModal" aria-label="关闭">✕</button>
       </div>
       <div class="modal-body">
         <div class="playlist-tip">
-          💡 <strong>iPhone 锁屏揣兜听法：</strong>直接点下方播放条可锁屏连播；也可点「⬇ 存手机」打开音频后，点 Safari 底部 <b>分享 → 存储到“文件”</b>（或发给微信文件传输助手），随时离线锁屏听！
+          直接点播放条可锁屏连播；iPhone 点「存手机」打开后，点 Safari 底部 <b>分享 → 存储到“文件”</b> 或发给微信即可随时离线听。
         </div>
         <div class="playlist-list" id="playlistList"></div>
       </div>
     </div>
   </div>
 
-  <!-- 弹窗 3：邪修口诀与考前红黑榜速查 -->
+  <!-- 弹窗 3：邪修口诀与考前红黑榜 -->
   <div class="modal-mask" id="guideModal" aria-hidden="true">
     <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="guideModalTitle">
       <div class="modal-head">
         <div>
-          <h2 id="guideModalTitle">⚡ 邪修口诀与考前红黑榜</h2>
-          <p class="modal-sub">Opus 5.5 精简 10 条口诀 + 满分保底技 + 易混速查</p>
+          <h2 id="guideModalTitle">邪修口诀与易混速查</h2>
+          <p class="modal-sub">Opus 5.5 精简 10 条口诀 · 满分保底技 · 红黑榜</p>
         </div>
         <button type="button" class="modal-close" data-close="guideModal" aria-label="关闭">✕</button>
       </div>
@@ -193,13 +182,13 @@
     </div>
   </div>
 
-  <!-- 弹窗 4：题目索引与快速跳题 -->
+  <!-- 弹窗 4：题目索引 -->
   <div class="modal-mask" id="listModal" aria-hidden="true">
     <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="listModalTitle">
       <div class="modal-head">
         <div>
-          <h2 id="listModalTitle">📋 当前范围题目列表</h2>
-          <p class="modal-sub" id="listModalSub">点击任意题目直接跳转盲听</p>
+          <h2 id="listModalTitle">当前范围题单</h2>
+          <p class="modal-sub" id="listModalSub">轻点任意题目直接跳转盲听</p>
         </div>
         <button type="button" class="modal-close" data-close="listModal" aria-label="关闭">✕</button>
       </div>
@@ -215,10 +204,10 @@
     <div class="lightbox-hint">轻点任意处关闭</div>
   </div>
 
-  <!-- 轻量 Toast 提示 -->
+  <!-- 轻量 Toast -->
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="./data.js?v=1.1.0"></script>
-  <script src="./app.js?v=1.1.0"></script>
+  <script src="./data.js?v=1.2.0"></script>
+  <script src="./app.js?v=1.2.0"></script>
 </body>
 </html>

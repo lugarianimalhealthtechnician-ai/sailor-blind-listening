@@ -28,7 +28,8 @@ window.SAILOR_DATA = {
       "locale": "en-GB",
       "label": "Ryan · 男声 · 英式英语",
       "desc": "沉稳干练，像甲板/驾驶台驾驶员",
-      "sample": "audio/samples/ryan.mp3"
+      "sample": "audio/samples/ryan.mp3",
+      "questionCue": "audio/cues/question_ryan.mp3"
     },
     {
       "slug": "guy",
@@ -39,7 +40,8 @@ window.SAILOR_DATA = {
       "locale": "en-US",
       "label": "Guy · 男声 · 美式英语",
       "desc": "清晰自然，适合复诵与日常对话",
-      "sample": "audio/samples/guy.mp3"
+      "sample": "audio/samples/guy.mp3",
+      "questionCue": "audio/cues/question_guy.mp3"
     },
     {
       "slug": "liam",
@@ -50,7 +52,8 @@ window.SAILOR_DATA = {
       "locale": "en-CA",
       "label": "Liam · 男声 · 加拿大英语",
       "desc": "温和标准，北美清晰男声",
-      "sample": "audio/samples/liam.mp3"
+      "sample": "audio/samples/liam.mp3",
+      "questionCue": "audio/cues/question_liam.mp3"
     },
     {
       "slug": "jenny",
@@ -61,7 +64,8 @@ window.SAILOR_DATA = {
       "locale": "en-US",
       "label": "Jenny · 女声 · 美式英语",
       "desc": "明快利落，一听即触发问句条件反射",
-      "sample": "audio/samples/jenny.mp3"
+      "sample": "audio/samples/jenny.mp3",
+      "questionCue": "audio/cues/question_jenny.mp3"
     },
     {
       "slug": "sonia",
@@ -72,7 +76,8 @@ window.SAILOR_DATA = {
       "locale": "en-GB",
       "label": "Sonia · 女声 · 英式英语",
       "desc": "标准清晰，英式自然女声",
-      "sample": "audio/samples/sonia.mp3"
+      "sample": "audio/samples/sonia.mp3",
+      "questionCue": "audio/cues/question_sonia.mp3"
     }
   ],
   "voicePresets": [
@@ -255,9 +260,9 @@ window.SAILOR_DATA = {
       "title": "必过零容错全合集（57题）",
       "subtitle": "瞭望舵令 + 锚泊应急 + 职位寻人 + 来访官员",
       "count": 57,
-      "duration": "15:31",
-      "durationSec": 931,
-      "sizeMB": 7.1,
+      "duration": "17:15",
+      "durationSec": 1035,
+      "sizeMB": 7.9,
       "voiceDesc": "S1:Ryan / S2:Guy / Q&A:Jenny",
       "file": "audio/playlists/00_must_all_57.mp3",
       "downloadName": "00_必过零容错全合集_57题.mp3"
@@ -267,9 +272,9 @@ window.SAILOR_DATA = {
       "title": "必过 01｜瞭望、舵令与航向（15题）",
       "subtitle": "B01–B15 · 航向逐位读法死磕",
       "count": 15,
-      "duration": "04:01",
-      "durationSec": 241,
-      "sizeMB": 1.84,
+      "duration": "04:29",
+      "durationSec": 269,
+      "sizeMB": 2.05,
       "voiceDesc": "S1:Ryan / S2:Guy / Q&A:Jenny",
       "file": "audio/playlists/01_must_nav_15.mp3",
       "downloadName": "01_必过_瞭望舵令航向_15题.mp3"
@@ -279,9 +284,9 @@ window.SAILOR_DATA = {
       "title": "必过 02｜锚泊、靠离泊与应急（14题）",
       "subtitle": "B16–B29 · 引水梯/锚/碰垫/落水",
       "count": 14,
-      "duration": "03:47",
-      "durationSec": 227,
-      "sizeMB": 1.73,
+      "duration": "04:11",
+      "durationSec": 251,
+      "sizeMB": 1.91,
       "voiceDesc": "S1:Ryan / S2:Guy / Q&A:Jenny",
       "file": "audio/playlists/02_must_moor_14.mp3",
       "downloadName": "02_必过_锚泊靠离泊应急_14题.mp3"
@@ -291,9 +296,9 @@ window.SAILOR_DATA = {
       "title": "必过 03｜职位辨析与来访官员（28题）",
       "subtitle": "B30–B46 + G01–G11 · 区分 first/second 与访客",
       "count": 28,
-      "duration": "07:43",
-      "durationSec": 463,
-      "sizeMB": 3.54,
+      "duration": "08:35",
+      "durationSec": 515,
+      "sizeMB": 3.93,
       "voiceDesc": "S1:Ryan / S2:Guy / Q&A:Jenny",
       "file": "audio/playlists/03_must_crew_28.mp3",
       "downloadName": "03_必过_职位寻人来访官员_28题.mp3"
@@ -303,9 +308,9 @@ window.SAILOR_DATA = {
       "title": "高频拓展｜锚链、问路与日常（21题）",
       "subtitle": "E01–E21 · 七大邪修法秒杀区",
       "count": 21,
-      "duration": "05:53",
-      "durationSec": 353,
-      "sizeMB": 2.7,
+      "duration": "06:32",
+      "durationSec": 392,
+      "sizeMB": 2.99,
       "voiceDesc": "S1:Ryan / S2:Guy / Q&A:Jenny",
       "file": "audio/playlists/04_extra_all_21.mp3",
       "downloadName": "04_高频拓展场景_21题.mp3"
