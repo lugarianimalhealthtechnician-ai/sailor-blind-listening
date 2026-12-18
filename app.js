@@ -9,6 +9,7 @@
   }
 
   const STORAGE_KEY = 'sailorBlindListening_v1';
+  const GIST_KEY = 'sailorBlindGist_v1';
   const MEDIA_CACHE_NAME = 'sailor-blind-media-v1';
   const QUESTION_BY_ID = Object.fromEntries(DATA.questions.map((q) => [q.id, q]));
   const VOICE_BY_SLUG = Object.fromEntries(DATA.voices.map((v) => [v.slug, v]));
@@ -49,6 +50,7 @@
       speed: 1,
       shuffle: false,
       autoPlayOnNext: true,
+      showTrans: true,
       iosTipDismissed: false,
       voices: { s1: dv.s1, s2: dv.s2, q: dv.q },
       mastered: {},
@@ -130,6 +132,14 @@
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;');
+  }
+
+  function renderMarked(str, cls) {
+    return escapeHtml(str).replace(/\[\[([^\]]+)\]\]/g, `<span class="${cls}">$1</span>`);
+  }
+
+  function markedToPlainBold(str) {
+    return String(str || '').replace(/\[\[([^\]]+)\]\]/g, '**$1**');
   }
 
   function highlightTrigger(questionText, trigger) {
@@ -943,20 +953,29 @@
           ${hintBlock}
           <button type="button" class="tap-more" id="btnCardFlip">轻点展开对话、标准答案与备注 ▾</button>`;
       } else {
+        const showCn = state.showTrans !== false;
         const lines = [];
         if (q.s1) {
+          const cnHtml = showCn && q.s1_cn ? `<div class="line-cn">${renderMarked(q.s1_cn, 'kw-hl')}</div>` : '';
           lines.push(`
             <button type="button" class="line-btn" data-play="s1">
               <span class="line-tag s1">S1</span>
-              <span class="line-text">${escapeHtml(q.s1)}</span>
+              <div class="line-body">
+                <div class="line-text">${renderMarked(q.s1_hl || q.s1, 'kw-hl')}</div>
+                ${cnHtml}
+              </div>
               <span class="line-vol">${ICON_VOL}</span>
             </button>`);
         }
         if (q.s2) {
+          const cnHtml = showCn && q.s2_cn ? `<div class="line-cn">${renderMarked(q.s2_cn, 'kw-hl')}</div>` : '';
           lines.push(`
             <button type="button" class="line-btn" data-play="s2">
               <span class="line-tag s2">S2</span>
-              <span class="line-text">${escapeHtml(q.s2)}</span>
+              <div class="line-body">
+                <div class="line-text">${renderMarked(q.s2_hl || q.s2, 'kw-hl')}</div>
+                ${cnHtml}
+              </div>
               <span class="line-vol">${ICON_VOL}</span>
             </button>`);
         }
@@ -964,13 +983,17 @@
           lines.push(`
             <div class="line-btn">
               <span class="line-tag s2">图</span>
-              <span class="line-text">${escapeHtml(q.scene)}</span>
+              <div class="line-body"><div class="line-text">${escapeHtml(q.scene)}</div></div>
             </div>`);
         }
+        const qCnHtml = showCn && q.q_cn ? `<div class="line-cn">${renderMarked(q.q_cn, 'trig-hl')}</div>` : '';
         lines.push(`
           <button type="button" class="line-btn" data-play="q">
             <span class="line-tag q">Q</span>
-            <span class="line-text q-line">${highlightTrigger(q.question, q.trigger)}</span>
+            <div class="line-body">
+              <div class="line-text q-line">${highlightTrigger(q.question, q.trigger)}</div>
+              ${qCnHtml}
+            </div>
             <span class="line-vol">${ICON_VOL}</span>
           </button>`);
 
@@ -982,6 +1005,10 @@
         revealHtml = `
           ${hintBlock}
           <div class="dialogue-list">
+            <div class="dlg-head">
+              <span class="dlg-head-lbl">对话全文（轻点任意句重听）</span>
+              <button type="button" class="trans-toggle ${showCn ? '' : 'off'}" id="btnToggleTrans">${showCn ? '译文：开' : '译文：关'}</button>
+            </div>
             ${lines.join('')}
             ${suppNote}
           </div>
@@ -996,7 +1023,22 @@
       }
     }
 
+    let wrongBannerHtml = '';
+    if (state.module === 'wrong') {
+      const wItems = getWrongQuestionsSorted();
+      const mustW = wItems.filter((x) => x.q.module === 'must').length;
+      wrongBannerHtml = `
+        <button type="button" class="wrong-ai-bar" id="btnOpenAiFromWrong">
+          <div class="wrong-ai-bar-left">
+            <strong>🤖 发给电脑 AI 针对性补查</strong>
+            <span>当前 ${wItems.length} 道错题${mustW ? `（含 ${mustW} 道零容错必过）` : ''} · 一键复制诊断包</span>
+          </div>
+          <span class="wrong-ai-bar-cta">同步 ›</span>
+        </button>`;
+    }
+
     elCardStage.innerHTML = `
+      ${wrongBannerHtml}
       <article class="quiz-card" id="quizCard">
         <div class="card-meta">
           <span class="q-id">${escapeHtml(q.id)}</span>
@@ -1031,6 +1073,21 @@
     if (btnPlayQ) btnPlayQ.onclick = () => playSequence('q');
     const btnPlayAns = document.getElementById('btnPlayAns');
     if (btnPlayAns) btnPlayAns.onclick = () => playSequence('a');
+    const btnToggleTrans = document.getElementById('btnToggleTrans');
+    if (btnToggleTrans) {
+      btnToggleTrans.onclick = () => {
+        state.showTrans = state.showTrans === false ? true : false;
+        saveState();
+        renderCard();
+      };
+    }
+    const btnOpenAiFromWrong = document.getElementById('btnOpenAiFromWrong');
+    if (btnOpenAiFromWrong) {
+      btnOpenAiFromWrong.onclick = () => {
+        renderAiSyncModal();
+        openModal('aiSyncModal');
+      };
+    }
     const btnCardFlip = document.getElementById('btnCardFlip');
     if (btnCardFlip) btnCardFlip.onclick = () => advanceReveal();
     elCardStage.querySelectorAll('.line-btn[data-play]').forEach((btn) => {
@@ -1313,7 +1370,312 @@
 
     document.getElementById('voiceDupWarn').classList.toggle('hidden', state.voices.s1 !== state.voices.s2);
     document.getElementById('chkAutoPlayOnNext').checked = state.autoPlayOnNext;
+    document.getElementById('chkShowTrans').checked = state.showTrans !== false;
     refreshOfflineCacheStatus();
+  }
+
+  // ==================== 错题 AI 针对性补查 & 跨设备同步 ====================
+
+  function getWrongQuestionsSorted() {
+    return Object.entries(state.wrongPool)
+      .filter(([id]) => Boolean(QUESTION_BY_ID[id]))
+      .map(([id, info]) => ({
+        q: QUESTION_BY_ID[id],
+        count: (info && info.count) || 1,
+        ts: (info && info.ts) || 0,
+      }))
+      .sort((a, b) => {
+        const mustDiff = (b.q.module === 'must' ? 1 : 0) - (a.q.module === 'must' ? 1 : 0);
+        if (mustDiff !== 0) return mustDiff;
+        if (b.count !== a.count) return b.count - a.count;
+        return b.ts - a.ts;
+      });
+  }
+
+  function encodeSyncCode() {
+    const payload = {
+      m: Object.keys(state.mastered).filter((id) => state.mastered[id] && QUESTION_BY_ID[id]),
+      w: Object.fromEntries(
+        Object.entries(state.wrongPool)
+          .filter(([id]) => QUESTION_BY_ID[id])
+          .map(([id, info]) => [id, (info && info.count) || 1])
+      ),
+      v: [state.voices.s1, state.voices.s2, state.voices.q],
+    };
+    const json = JSON.stringify(payload);
+    const bytes = new TextEncoder().encode(json);
+    let bin = '';
+    bytes.forEach((b) => { bin += String.fromCharCode(b); });
+    const b64 = btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    return 'SBL1:' + b64;
+  }
+
+  function decodeSyncCode(rawInput) {
+    const str = String(rawInput || '').trim();
+    const match = /SBL1:([A-Za-z0-9_-]+)/.exec(str);
+    if (!match) return null;
+    try {
+      let b64 = match[1].replace(/-/g, '+').replace(/_/g, '/');
+      while (b64.length % 4) b64 += '=';
+      const bin = atob(b64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      const obj = JSON.parse(new TextDecoder().decode(bytes));
+      if (!obj || typeof obj !== 'object') return null;
+      return obj;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function applyDecodedSync(obj, mergeMode) {
+    if (!mergeMode) {
+      state.mastered = {};
+      state.wrongPool = {};
+    }
+    if (Array.isArray(obj.m)) {
+      obj.m.forEach((id) => {
+        if (QUESTION_BY_ID[id]) state.mastered[id] = true;
+      });
+    }
+    if (obj.w && typeof obj.w === 'object') {
+      const now = Date.now();
+      Object.entries(obj.w).forEach(([id, cnt]) => {
+        if (QUESTION_BY_ID[id]) {
+          state.wrongPool[id] = { count: Math.max(1, Number(cnt) || 1), ts: now };
+          delete state.mastered[id];
+        }
+      });
+    }
+    if (Array.isArray(obj.v) && obj.v.length === 3) {
+      if (VOICE_BY_SLUG[obj.v[0]]) state.voices.s1 = obj.v[0];
+      if (VOICE_BY_SLUG[obj.v[1]]) state.voices.s2 = obj.v[1];
+      if (VOICE_BY_SLUG[obj.v[2]]) state.voices.q = obj.v[2];
+    }
+    saveState();
+    clearStitchedCache();
+    rebuildQueue(true);
+  }
+
+  function buildAiReportMarkdown() {
+    const today = new Date().toISOString().slice(0, 10);
+    const total = DATA.questions.length;
+    const masteredCnt = DATA.questions.filter((q) => state.mastered[q.id]).length;
+    const mustTotal = DATA.meta.counts.must;
+    const mustMastered = DATA.questions.filter((q) => q.module === 'must' && state.mastered[q.id]).length;
+    const wrongItems = getWrongQuestionsSorted();
+    const mustWrong = wrongItems.filter((x) => x.q.module === 'must');
+
+    // 按法则统计薄弱分布
+    const ruleCounter = {};
+    wrongItems.forEach(({ q }) => {
+      const key = `法则 ${q.rule}（${q.section}）`;
+      ruleCounter[key] = (ruleCounter[key] || 0) + 1;
+    });
+    const weakLines = Object.entries(ruleCounter)
+      .sort((a, b) => b[1] - a[1])
+      .map(([k, v]) => `- ${k}：${v} 题`);
+
+    const lines = [
+      `# 值班水手英语盲听 · 手机错题 AI 针对性补查包（${today}）`,
+      '',
+      '## 给电脑 AI 的补查任务指令',
+      '请根据我手机端同步出的错题清单（**优先死磕标注【零容错必过】的题**），按以下 4 步带我彻底攻克：',
+      '1. **找错因**：总结我这些错题暴露出的共性短板（如易混词、连读、first/second 混淆、航向逐位读数、还是法则切换陷阱）。',
+      '2. **逐词扫盲**：把我错题里没吃透的核心海事英文关键词挑出来，配中文含义 + 易记谐音 + 易混对比。',
+      '3. **针对性出题抽测**：围绕这几道错题，出一组 5~8 道「模拟考官快问快答 / 变形陷阱题」（比如只改数字、互换 port/starboard、互换 officer/engineer），一题一题考我直到全部秒答！',
+      '4. **考前避坑清单**：给我整理一份 3 行以内的专属临考提醒。',
+      '',
+      '## 总体进度快照',
+      `- 总进度：已秒杀 **${masteredCnt} / ${total}** 题`,
+      `- 零容错必过题：已秒杀 **${mustMastered} / ${mustTotal}** 题`,
+      `- 当前错题池：**${wrongItems.length}** 题（其中零容错必过 **${mustWrong.length}** 题）`,
+    ];
+
+    if (weakLines.length) {
+      lines.push('', '## 薄弱规律分布', ...weakLines);
+    }
+
+    lines.push('', '## 错题明细（按「必过优先 + 错次降序」）');
+    if (!wrongItems.length) {
+      lines.push('（当前错题池为空！你可以基于我尚未秒杀的零容错必过题进行随机抽查。）');
+      const unmasteredMust = DATA.questions.filter((q) => q.module === 'must' && !state.mastered[q.id]).slice(0, 10);
+      if (unmasteredMust.length) {
+        lines.push('', '### 尚未秒杀的前 10 道零容错必过题：');
+        unmasteredMust.forEach((q) => {
+          lines.push(`- **${q.id}（${q.category}）**：Q: ${q.question} → A: ${q.answer}（${q.answer_cn}）`);
+        });
+      }
+    } else {
+      wrongItems.forEach(({ q, count }, idx) => {
+        const mustTag = q.module === 'must' ? '【零容错必过】' : '【高频拓展/看图】';
+        lines.push(
+          '',
+          `### ${idx + 1}. ${q.id} ${mustTag} ${q.category}（错 ${count} 次 · ${q.section}）`
+        );
+        if (q.s1) lines.push(`- **S1**：${q.s1}（译：${markedToPlainBold(q.s1_cn)}）`);
+        if (q.s2) lines.push(`- **S2**：${q.s2}（译：${markedToPlainBold(q.s2_cn)}）`);
+        if (!q.s1 && !q.s2 && q.scene) lines.push(`- **画面场景**：${q.scene}`);
+        lines.push(`- **Q（问句）**：${q.question}（译：${markedToPlainBold(q.q_cn)}）`);
+        lines.push(`- **标准答案**：\`${q.answer}\`（${q.answer_cn}）`);
+        lines.push(`- **邪修口诀**：法则 ${q.rule}｜触发词 \`${q.trigger}\`｜${q.xiexiu}`);
+        if (q.tip) lines.push(`- **避坑备注**：${q.tip}`);
+      });
+    }
+
+    lines.push('', '---', `跨设备同步码：\`${encodeSyncCode()}\``);
+    return lines.join('\n');
+  }
+
+  async function copyTextSafe(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch (_) {}
+    }
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch (_) {}
+    document.body.removeChild(ta);
+    return ok;
+  }
+
+  function loadGistCfg() {
+    try {
+      return JSON.parse(localStorage.getItem(GIST_KEY) || '{}');
+    } catch (_) {
+      return {};
+    }
+  }
+
+  function saveGistCfg(id, token) {
+    try {
+      localStorage.setItem(GIST_KEY, JSON.stringify({ id: id.trim(), token: token.trim() }));
+    } catch (_) {}
+  }
+
+  function renderAiSyncModal() {
+    const total = DATA.questions.length;
+    const masteredCnt = DATA.questions.filter((q) => state.mastered[q.id]).length;
+    const wrongItems = getWrongQuestionsSorted();
+    const mustWrongCnt = wrongItems.filter((x) => x.q.module === 'must').length;
+
+    const ruleCount = {};
+    wrongItems.forEach(({ q }) => {
+      const k = `法则 ${q.rule}`;
+      ruleCount[k] = (ruleCount[k] || 0) + 1;
+    });
+    const topWeak = Object.entries(ruleCount)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 3)
+      .map(([k, v]) => `${k}（${v}题）`)
+      .join(' · ');
+
+    const chipsHtml = wrongItems.length
+      ? wrongItems
+          .map(
+            ({ q, count }) =>
+              `<span class="ai-w-chip ${q.module === 'must' ? 'must' : ''}">${escapeHtml(q.id)} ${escapeHtml(q.category)} ×${count}</span>`
+          )
+          .join('')
+      : '<span class="ai-w-chip">暂无错题（仍可导出未掌握必过题请 AI 抽查）</span>';
+
+    document.getElementById('aiSummaryArea').innerHTML = `
+      <div class="ai-diag-card">
+        <div class="ai-stat-row">
+          <div class="ai-stat"><b>${masteredCnt}/${total}</b><span>已秒杀</span></div>
+          <div class="ai-stat"><b class="${wrongItems.length ? 'is-red' : ''}">${wrongItems.length}</b><span>当前错题</span></div>
+          <div class="ai-stat"><b class="${mustWrongCnt ? 'is-red' : ''}">${mustWrongCnt}</b><span>必过错题</span></div>
+        </div>
+        ${topWeak ? `<div class="ai-weak-list">薄弱集中：<strong>${escapeHtml(topWeak)}</strong></div>` : ''}
+        <div class="ai-wrong-chips">${chipsHtml}</div>
+      </div>`;
+
+    document.getElementById('aiReportPreview').value = buildAiReportMarkdown();
+
+    const gcfg = loadGistCfg();
+    document.getElementById('inputGistId').value = gcfg.id || '';
+    document.getElementById('inputGistToken').value = gcfg.token || '';
+  }
+
+  async function gistSync(direction) {
+    const gid = document.getElementById('inputGistId').value.trim();
+    const tok = document.getElementById('inputGistToken').value.trim();
+    const statusEl = document.getElementById('gistStatus');
+    if (!gid || !tok) {
+      statusEl.classList.remove('hidden');
+      statusEl.textContent = '请先填写 Gist ID 与仅含 gist 权限的 Token。';
+      return;
+    }
+    saveGistCfg(gid, tok);
+    statusEl.classList.remove('hidden');
+    statusEl.textContent = direction === 'push' ? '正在上传到私有 Gist...' : '正在从私有 Gist 拉取...';
+
+    try {
+      if (direction === 'push') {
+        const resp = await fetch(`https://api.github.com/gists/${encodeURIComponent(gid)}`, {
+          method: 'PATCH',
+          headers: {
+            Authorization: `Bearer ${tok}`,
+            Accept: 'application/vnd.github+json',
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            files: {
+              'sailor-blind-progress.json': { content: JSON.stringify(state, null, 2) },
+              'sailor-blind-ai-report.md': { content: buildAiReportMarkdown() },
+            },
+          }),
+        });
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        statusEl.textContent = `✓ 已上传成功（${new Date().toLocaleTimeString()}），电脑 AI 可直接读取最新错题！`;
+        showToast('云端错题同步成功');
+      } else {
+        const resp = await fetch(`https://api.github.com/gists/${encodeURIComponent(gid)}`, {
+          headers: {
+            Authorization: `Bearer ${tok}`,
+            Accept: 'application/vnd.github+json',
+          },
+        });
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        const data = await resp.json();
+        const fileObj = data.files && data.files['sailor-blind-progress.json'];
+        if (!fileObj || !fileObj.content) throw new Error('未找到进度文件');
+        const parsed = JSON.parse(fileObj.content);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
+        state = loadState();
+        clearStitchedCache();
+        rebuildQueue(true);
+        renderAiSyncModal();
+        statusEl.textContent = `✓ 已从云端拉取最新进度（${new Date().toLocaleTimeString()}）。`;
+        showToast('云端进度拉取成功');
+      }
+    } catch (err) {
+      statusEl.textContent = `同步失败：${err.message || '请检查 Gist ID / Token 或网络'}`;
+    }
+  }
+
+  function checkUrlSyncOnLoad() {
+    const hash = location.hash || '';
+    if (!hash.includes('sync=SBL1:')) return;
+    const decoded = decodeSyncCode(decodeURIComponent(hash));
+    if (!decoded) return;
+    const mCnt = Array.isArray(decoded.m) ? decoded.m.length : 0;
+    const wCnt = decoded.w ? Object.keys(decoded.w).length : 0;
+    if (confirm(`检测到跨设备同步数据（已秒杀 ${mCnt} 题、错题 ${wCnt} 题），是否立即导入？`)) {
+      applyDecodedSync(decoded, false);
+      showToast(`已同步：已秒杀 ${mCnt} 题，错题 ${wCnt} 题`);
+    }
+    try {
+      history.replaceState(null, '', location.pathname + location.search);
+    } catch (_) {}
   }
 
   function renderPlaylistsModal() {
@@ -1602,6 +1964,75 @@
     saveState();
   };
 
+  document.getElementById('chkShowTrans').onchange = (e) => {
+    state.showTrans = Boolean(e.target.checked);
+    saveState();
+    renderCard();
+  };
+
+  document.getElementById('btnOpenAiFromSettings').onclick = () => {
+    closeModal('voiceModal');
+    renderAiSyncModal();
+    openModal('aiSyncModal');
+  };
+
+  document.getElementById('btnCopyAiReport').onclick = async () => {
+    const md = buildAiReportMarkdown();
+    const ok = await copyTextSafe(md);
+    showToast(ok ? '已复制 AI 补查包，发给电脑 AI 即可开练' : '复制受限，请展开下方预览手动全选复制');
+  };
+
+  document.getElementById('btnShareAiReport').onclick = async () => {
+    const md = buildAiReportMarkdown();
+    const day = new Date().toISOString().slice(0, 10);
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: `值班水手英语错题AI补查包_${day}`,
+          text: md,
+        });
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+    const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `值班水手错题AI补查_${day}.md`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+    showToast('已下载 Markdown 补查报告');
+  };
+
+  document.getElementById('btnCopySyncLink').onclick = async () => {
+    const base = `${location.origin}${location.pathname}`;
+    const url = `${base}#sync=${encodeSyncCode()}`;
+    const ok = await copyTextSafe(url);
+    showToast(ok ? '已复制同步链接，发到电脑浏览器打开即可同步' : '复制失败，请重试');
+  };
+
+  document.getElementById('btnCopySyncCode').onclick = async () => {
+    const ok = await copyTextSafe(encodeSyncCode());
+    showToast(ok ? '已复制短同步码' : '复制失败，请重试');
+  };
+
+  document.getElementById('btnApplySyncCode').onclick = () => {
+    const input = document.getElementById('inputSyncCode');
+    const decoded = decodeSyncCode(input.value);
+    if (!decoded) {
+      showToast('未识别到有效的 SBL1 同步码');
+      return;
+    }
+    applyDecodedSync(decoded, false);
+    input.value = '';
+    renderAiSyncModal();
+    showToast('同步码导入成功！');
+  };
+
+  document.getElementById('btnGistPush').onclick = () => gistSync('push');
+  document.getElementById('btnGistPull').onclick = () => gistSync('pull');
+
   document.getElementById('btnExport').onclick = () => {
     const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
     const a = document.createElement('a');
@@ -1672,4 +2103,5 @@
 
   initIosBannerAndPwa();
   rebuildQueue(true);
+  checkUrlSyncOnLoad();
 })();

@@ -358,7 +358,12 @@ window.SAILOR_DATA = {
         "s2": "Yes sir, hand steering.",
         "q": "What was found?",
         "a": "Fishing gear ahead."
-      }
+      },
+      "s1_hl": "[[Fishing gear]] [[ahead]] of us, [[hand steering]].",
+      "s1_cn": "我们[[前方]]发现[[渔具]]，转[[手操舵]]。",
+      "s2_hl": "Yes sir, [[hand steering]].",
+      "s2_cn": "收到长官，[[手操舵]]。",
+      "q_cn": "前方[[发现]]了什么？"
     },
     {
       "id": "B02",
@@ -389,7 +394,12 @@ window.SAILOR_DATA = {
         "s2": "Yes sir, hand steering.",
         "q": "What was found?",
         "a": "Fishing boat ahead."
-      }
+      },
+      "s1_hl": "[[Fishing boat]] [[ahead]] of us, [[hand steering]].",
+      "s1_cn": "我们[[前方]]发现[[渔船]]，转[[手操舵]]。",
+      "s2_hl": "Yes sir, [[hand steering]].",
+      "s2_cn": "收到长官，[[手操舵]]。",
+      "q_cn": "前方[[发现]]了什么？"
     },
     {
       "id": "B03",
@@ -420,7 +430,12 @@ window.SAILOR_DATA = {
         "s2": "Yes sir, hand steering.",
         "q": "What is the steering mode?",
         "a": "Hand steering."
-      }
+      },
+      "s1_hl": "[[Fishing gear/boat]] [[ahead]] of us, [[hand steering]]!",
+      "s1_cn": "我们[[前方]]发现[[渔具/渔船]]，转[[手操舵]]！",
+      "s2_hl": "Yes sir, [[hand steering]].",
+      "s2_cn": "收到长官，[[手操舵]]。",
+      "q_cn": "当前的[[操舵模式]]是什么？"
     },
     {
       "id": "B04",
@@ -453,7 +468,12 @@ window.SAILOR_DATA = {
         "s2": "Port twenty, wheel port twenty, sir.",
         "q": "What is the order?",
         "a": "Port twenty."
-      }
+      },
+      "s1_hl": "[[Port]] [[twenty]].",
+      "s1_cn": "[[左舵]] [[20]]。",
+      "s2_hl": "[[Port twenty]], wheel port twenty, sir.",
+      "s2_cn": "[[左舵 20]]，舵已左 20，长官。",
+      "q_cn": "下达的[[指令]]是什么？"
     },
     {
       "id": "B05",
@@ -486,7 +506,12 @@ window.SAILOR_DATA = {
         "s2": "Hard-a-port, wheel hard-a-port, sir.",
         "q": "What is the rudder order?",
         "a": "Hard-a-port."
-      }
+      },
+      "s1_hl": "[[Hard-a-port]].",
+      "s1_cn": "[[左满舵]]。",
+      "s2_hl": "[[Hard-a-port]], wheel hard-a-port, sir.",
+      "s2_cn": "[[左满舵]]，舵已左满，长官。",
+      "q_cn": "下达的[[舵令]]是什么？"
     },
     {
       "id": "B06",
@@ -519,7 +544,12 @@ window.SAILOR_DATA = {
         "s2": "Hard-a-starboard, wheel hard-a-starboard, sir.",
         "q": "What is the rudder order?",
         "a": "Hard-a-starboard."
-      }
+      },
+      "s1_hl": "[[Hard-a-starboard]].",
+      "s1_cn": "[[右满舵]]。",
+      "s2_hl": "[[Hard-a-starboard]], wheel hard-a-starboard, sir.",
+      "s2_cn": "[[右满舵]]，舵已右满，长官。",
+      "q_cn": "下达的[[舵令]]是什么？"
     },
     {
       "id": "B07",
@@ -552,7 +582,12 @@ window.SAILOR_DATA = {
         "s2": "Midships, wheel midships, sir.",
         "q": "What is the order?",
         "a": "Midships."
-      }
+      },
+      "s1_hl": "[[Midships]].",
+      "s1_cn": "[[正舵]]（舵回中）。",
+      "s2_hl": "[[Midships]], wheel midships, sir.",
+      "s2_cn": "[[正舵]]，舵已回中，长官。",
+      "q_cn": "下达的[[指令]]是什么？"
     },
     {
       "id": "B08",
@@ -585,7 +620,12 @@ window.SAILOR_DATA = {
         "s2": "Starboard ten, wheel starboard ten, sir.",
         "q": "What is the rudder order?",
         "a": "Starboard ten."
-      }
+      },
+      "s1_hl": "[[Starboard]] [[ten]].",
+      "s1_cn": "[[右舵]] [[10]]。",
+      "s2_hl": "[[Starboard ten]], wheel starboard ten, sir.",
+      "s2_cn": "[[右舵 10]]，舵已右 10，长官。",
+      "q_cn": "下达的[[舵令]]是什么？"
     },
     {
       "id": "B09",
@@ -618,7 +658,12 @@ window.SAILOR_DATA = {
         "s2": "Starboard five, wheel starboard five, sir.",
         "q": "What is the rudder order?",
         "a": "Starboard five."
-      }
+      },
+      "s1_hl": "[[Starboard]] [[five]].",
+      "s1_cn": "[[右舵]] [[5]]。",
+      "s2_hl": "[[Starboard five]], wheel starboard five, sir.",
+      "s2_cn": "[[右舵 5]]，舵已右 5，长官。",
+      "q_cn": "下达的[[舵令]]是什么？"
     },
     {
       "id": "B10",
@@ -651,7 +696,12 @@ window.SAILOR_DATA = {
         "s2": "Ease to five, sir.",
         "q": "What is the order?",
         "a": "Ease to five."
-      }
+      },
+      "s1_hl": "[[Ease to]] [[five]].",
+      "s1_cn": "[[回舵到]] [[5]]。",
+      "s2_hl": "[[Ease to five]], sir.",
+      "s2_cn": "[[回舵到 5]]，长官。",
+      "q_cn": "下达的[[指令]]是什么？"
     },
     {
       "id": "B11",
@@ -684,7 +734,12 @@ window.SAILOR_DATA = {
         "s2": "Course one two zero, sir.",
         "q": "What is the rudder order?",
         "a": "Keep course on one two zero."
-      }
+      },
+      "s1_hl": "[[Course]] [[120]].",
+      "s1_cn": "[[航向]] [[120]]（逐位读 one two zero）。",
+      "s2_hl": "[[Course]] [[120]], sir.",
+      "s2_cn": "[[航向]] [[120]]，长官。",
+      "q_cn": "下达的[[舵令]]是什么？"
     },
     {
       "id": "B12",
@@ -717,7 +772,12 @@ window.SAILOR_DATA = {
         "s2": "Steady on zero two seven, sir.",
         "q": "What is the order?",
         "a": "Steady as she goes."
-      }
+      },
+      "s1_hl": "[[Steady as she goes]].",
+      "s1_cn": "[[把定当前航向]]。",
+      "s2_hl": "[[Steady on]] [[027]], sir.",
+      "s2_cn": "[[把定航向]] [[027]]，长官。",
+      "q_cn": "下达的[[指令]]是什么？"
     },
     {
       "id": "B13",
@@ -748,7 +808,12 @@ window.SAILOR_DATA = {
         "s2": "Steady on two two five, sir.",
         "q": "What course is steady?",
         "a": "Course two two five."
-      }
+      },
+      "s1_hl": "[[Steady as she goes]].",
+      "s1_cn": "[[把定当前航向]]。",
+      "s2_hl": "[[Steady on]] [[225]], sir.",
+      "s2_cn": "[[把定航向]] [[225]]，长官。",
+      "q_cn": "把定的是什么[[航向]]？"
     },
     {
       "id": "B14",
@@ -779,7 +844,12 @@ window.SAILOR_DATA = {
         "s2": "Compass course is three three five.",
         "q": "What is the course?",
         "a": "Compass course is three three five."
-      }
+      },
+      "s1_hl": "What is the [[course]]?",
+      "s1_cn": "现在的[[航向]]是多少？",
+      "s2_hl": "[[Compass course]] is [[335]].",
+      "s2_cn": "[[磁罗经航向]]是 [[335]]。",
+      "q_cn": "现在的[[航向]]是多少？"
     },
     {
       "id": "B15",
@@ -810,7 +880,12 @@ window.SAILOR_DATA = {
         "s2": "Gyro course is one two five.",
         "q": "What is the course?",
         "a": "Gyro course is one two five."
-      }
+      },
+      "s1_hl": "What is the [[course]]?",
+      "s1_cn": "现在的[[航向]]是多少？",
+      "s2_hl": "[[GYRO course]] is [[125]].",
+      "s2_cn": "[[电罗经航向]]是 [[125]]。",
+      "q_cn": "现在的[[航向]]是多少？"
     },
     {
       "id": "B16",
@@ -841,7 +916,12 @@ window.SAILOR_DATA = {
         "s2": "Yes sir, rig the pilot ladder on port side 2 meters above water.",
         "q": "Which side will the pilot ladder to be rigged?",
         "a": "Port side."
-      }
+      },
+      "s1_hl": "[[Rig]] the [[pilot ladder]] on [[port side]] [[2 meters above water]].",
+      "s1_cn": "在[[左舷]][[距水面 2 米]]处[[放好]][[引水梯]]。",
+      "s2_hl": "Yes sir, rig the [[pilot ladder]] on [[port side]] [[2 meters above water]].",
+      "s2_cn": "收到长官，在[[左舷]][[距水面 2 米]]处放好[[引水梯]]。",
+      "q_cn": "引水梯将放在[[哪一舷]]？"
     },
     {
       "id": "B17",
@@ -872,7 +952,12 @@ window.SAILOR_DATA = {
         "s2": "Roger, sir.",
         "q": "How to rig the pilot ladder?",
         "a": "Port side 1 meter above water."
-      }
+      },
+      "s1_hl": "Please [[rig]] the [[pilot ladder]] on [[port side]] [[1 meter above water]].",
+      "s1_cn": "请在[[左舷]][[距水面 1 米]]处[[放好]][[引水梯]]。",
+      "s2_hl": "[[Roger]], sir.",
+      "s2_cn": "[[收到]]，长官（无信息内容，马上换第一句抓）。",
+      "q_cn": "引水梯要[[怎么放]]（舷侧+米数）？"
     },
     {
       "id": "B18",
@@ -903,7 +988,12 @@ window.SAILOR_DATA = {
         "s2": "Starboard anchor is ready.",
         "q": "Which anchor is ready?",
         "a": "Starboard anchor."
-      }
+      },
+      "s1_hl": "[[Stand by]] [[starboard anchor]].",
+      "s1_cn": "[[备好]][[右锚]]。",
+      "s2_hl": "[[Starboard anchor]] is [[ready]].",
+      "s2_cn": "[[右锚]]已[[准备好]]。",
+      "q_cn": "[[哪一只锚]]准备好了？"
     },
     {
       "id": "B19",
@@ -936,7 +1026,12 @@ window.SAILOR_DATA = {
         "s2": "Copy that. Let go port anchor.",
         "q": "What are they doing?",
         "a": "They are letting go port anchor."
-      }
+      },
+      "s1_hl": "[[Let go]] [[port anchor]].",
+      "s1_cn": "[[抛]][[左锚]]。",
+      "s2_hl": "Copy that. [[Let go]] [[port anchor]].",
+      "s2_cn": "收到，[[抛]][[左锚]]。",
+      "q_cn": "他们正在[[做什么]]？"
     },
     {
       "id": "B20",
@@ -967,7 +1062,12 @@ window.SAILOR_DATA = {
         "s2": "Yes, fenders are on the berth.",
         "q": "Where are the fenders?",
         "a": "On the berth."
-      }
+      },
+      "s1_hl": "Are [[fenders]] on the [[berth]]?",
+      "s1_cn": "[[碰垫]]放在[[泊位]]上了吗？",
+      "s2_hl": "Yes, [[fenders]] are [[on the berth]].",
+      "s2_cn": "是的，[[碰垫]]已经放在[[泊位上]]。",
+      "q_cn": "碰垫在[[哪里]]？"
     },
     {
       "id": "B21",
@@ -998,7 +1098,12 @@ window.SAILOR_DATA = {
         "s2": "Yes, fenders are on the berth.",
         "q": "What are they talking about?",
         "a": "The fenders."
-      }
+      },
+      "s1_hl": "Are [[fenders]] on the [[berth]]?",
+      "s1_cn": "[[碰垫]]放在[[泊位]]上了吗？",
+      "s2_hl": "Yes, [[fenders]] are [[on the berth]].",
+      "s2_cn": "是的，[[碰垫]]已经放在[[泊位上]]。",
+      "q_cn": "他们正在[[谈论什么]]？"
     },
     {
       "id": "B22",
@@ -1029,7 +1134,12 @@ window.SAILOR_DATA = {
         "s2": "Fenders are ready, sir.",
         "q": "What are ready?",
         "a": "The fenders."
-      }
+      },
+      "s1_hl": "Have the [[fenders]] [[ready]]?",
+      "s1_cn": "[[碰垫]][[准备好]]了吗？",
+      "s2_hl": "[[Fenders]] are [[ready]], sir.",
+      "s2_cn": "[[碰垫]]已[[准备好]]，长官。",
+      "q_cn": "[[什么]][[准备好]]了？"
     },
     {
       "id": "B23",
@@ -1060,7 +1170,12 @@ window.SAILOR_DATA = {
         "s2": "Anchor ball is hoisted, sir!",
         "q": "What is hoisted?",
         "a": "Anchor ball."
-      }
+      },
+      "s1_hl": "[[Hoist]] the [[anchor ball]]!",
+      "s1_cn": "[[升起]][[锚球]]！",
+      "s2_hl": "[[Anchor ball]] is [[hoisted]], sir!",
+      "s2_cn": "[[锚球]]已[[升起]]，长官！",
+      "q_cn": "[[升起]]了什么？"
     },
     {
       "id": "B24",
@@ -1091,7 +1206,12 @@ window.SAILOR_DATA = {
         "s2": "Copy that, heave in easy.",
         "q": "What are they doing?",
         "a": "Heaving in the line."
-      }
+      },
+      "s1_hl": "[[Heave in]] [[easy]].",
+      "s1_cn": "[[慢慢]][[绞进缆绳]]。",
+      "s2_hl": "Copy that, [[heave in]] [[easy]].",
+      "s2_cn": "收到，[[慢慢]][[绞进缆绳]]。",
+      "q_cn": "他们正在[[做什么]]？"
     },
     {
       "id": "B25",
@@ -1122,7 +1242,12 @@ window.SAILOR_DATA = {
         "s2": "Copy that. Make fast the tug forward!",
         "q": "What are they doing?",
         "a": "They are making fast the tug."
-      }
+      },
+      "s1_hl": "[[Make fast]] the [[tug]] [[forward]]!",
+      "s1_cn": "在[[船首]][[挽牢]][[拖船]]！",
+      "s2_hl": "Copy that. [[Make fast]] the [[tug]] [[forward]]!",
+      "s2_cn": "收到，在[[船首]][[挽牢]][[拖船]]！",
+      "q_cn": "他们正在[[做什么]]？"
     },
     {
       "id": "B26",
@@ -1153,7 +1278,12 @@ window.SAILOR_DATA = {
         "s2": null,
         "q": "What happened?",
         "a": "Man overboard."
-      }
+      },
+      "s1_hl": null,
+      "s1_cn": null,
+      "s2_hl": null,
+      "s2_cn": null,
+      "q_cn": "[[发生什么事]]了？"
     },
     {
       "id": "B27",
@@ -1186,7 +1316,12 @@ window.SAILOR_DATA = {
         "s2": "Yes, sir! Keep the man in sight!",
         "q": "What should the second speaker do?",
         "a": "Keep the man in sight."
-      }
+      },
+      "s1_hl": "[[Man overboard]]! [[Keep the man in sight]]!",
+      "s1_cn": "[[人员落水]]！[[保持落水人员在视线内]]！",
+      "s2_hl": "Yes, sir! [[Keep the man in sight]]!",
+      "s2_cn": "收到长官！[[保持落水人员在视线内]]！",
+      "q_cn": "第二说话人[[应该做什么]]？"
     },
     {
       "id": "B28",
@@ -1217,7 +1352,12 @@ window.SAILOR_DATA = {
         "s2": "It's 7 o'clock.",
         "q": "What's the time?",
         "a": "7 o'clock."
-      }
+      },
+      "s1_hl": "What [[time]] is it?",
+      "s1_cn": "现在[[几点]]了？",
+      "s2_hl": "It's [[7 o'clock]].",
+      "s2_cn": "现在是 [[7 点钟]]。",
+      "q_cn": "现在[[几点]]（时间）？"
     },
     {
       "id": "B29",
@@ -1250,7 +1390,12 @@ window.SAILOR_DATA = {
         "s2": "OK.",
         "q": "What should the second speaker do?",
         "a": "Open the baggage."
-      }
+      },
+      "s1_hl": "Please [[open]] your [[baggage]].",
+      "s1_cn": "请[[打开]]你的[[行李]]。",
+      "s2_hl": "OK.",
+      "s2_cn": "好的（无信息内容）。",
+      "q_cn": "第二说话人[[应该做什么]]？"
     },
     {
       "id": "B30",
@@ -1281,7 +1426,12 @@ window.SAILOR_DATA = {
         "s2": "No, I am the second engineer.",
         "q": "Who is the second speaker?",
         "a": "He is the second engineer."
-      }
+      },
+      "s1_hl": "Are you the [[chief engineer]]?",
+      "s1_cn": "你是[[轮机长]]吗？",
+      "s2_hl": "No, I am the [[second engineer]].",
+      "s2_cn": "不是，我是[[大管轮]]。",
+      "q_cn": "[[第二说话人]]是谁？"
     },
     {
       "id": "B31",
@@ -1312,7 +1462,12 @@ window.SAILOR_DATA = {
         "s2": "No, I am the chief engineer.",
         "q": "Who is the second speaker?",
         "a": "He is the chief engineer."
-      }
+      },
+      "s1_hl": "Are you the [[second engineer]]?",
+      "s1_cn": "你是[[大管轮]]吗？",
+      "s2_hl": "No, I am the [[chief engineer]].",
+      "s2_cn": "不是，我是[[轮机长]]。",
+      "q_cn": "[[第二说话人]]是谁？"
     },
     {
       "id": "B32",
@@ -1343,7 +1498,12 @@ window.SAILOR_DATA = {
         "s2": "No, I am the ordinary seaman.",
         "q": "Who is the second speaker?",
         "a": "Ordinary seaman."
-      }
+      },
+      "s1_hl": "Are you the [[carpenter]]?",
+      "s1_cn": "你是[[木匠]]吗？",
+      "s2_hl": "No, I am the [[ordinary seaman]].",
+      "s2_cn": "不是，我是[[二水]]（普通水手）。",
+      "q_cn": "[[第二说话人]]是谁？"
     },
     {
       "id": "B33",
@@ -1374,7 +1534,12 @@ window.SAILOR_DATA = {
         "s2": "Yes, I am.",
         "q": "Who is the second speaker?",
         "a": "The second officer."
-      }
+      },
+      "s1_hl": "Are you the [[second officer]]?",
+      "s1_cn": "你是[[二副]]吗？",
+      "s2_hl": "[[Yes, I am]].",
+      "s2_cn": "[[是的，我就是]]（无职位词，立刻回第一句抓！）。",
+      "q_cn": "[[第二说话人]]是谁？"
     },
     {
       "id": "B34",
@@ -1405,7 +1570,12 @@ window.SAILOR_DATA = {
         "s2": "No, I am the third engineer.",
         "q": "Who is the second speaker?",
         "a": "The third engineer."
-      }
+      },
+      "s1_hl": "Are you the [[third officer]]?",
+      "s1_cn": "你是[[三副]]吗？",
+      "s2_hl": "No, I am the [[third engineer]].",
+      "s2_cn": "不是，我是[[二管轮]]。",
+      "q_cn": "[[第二说话人]]是谁？"
     },
     {
       "id": "B35",
@@ -1436,7 +1606,12 @@ window.SAILOR_DATA = {
         "s2": "Yes, I am.",
         "q": "Who is the second speaker?",
         "a": "The fourth engineer."
-      }
+      },
+      "s1_hl": "Are you the [[fourth engineer]]?",
+      "s1_cn": "你是[[三管轮]]吗？",
+      "s2_hl": "[[Yes, I am]].",
+      "s2_cn": "[[是的，我就是]]（无职位词，立刻回第一句抓！）。",
+      "q_cn": "[[第二说话人]]是谁？"
     },
     {
       "id": "B36",
@@ -1467,7 +1642,12 @@ window.SAILOR_DATA = {
         "s2": "No, I am an able seaman.",
         "q": "Who is the second speaker?",
         "a": "Able seaman."
-      }
+      },
+      "s1_hl": "Are you the [[bosun]]?",
+      "s1_cn": "你是[[水手长]]吗？",
+      "s2_hl": "No, I am an [[able seaman]].",
+      "s2_cn": "不是，我是[[一水]]（值班水手）。",
+      "q_cn": "[[第二说话人]]是谁？"
     },
     {
       "id": "B37",
@@ -1498,7 +1678,12 @@ window.SAILOR_DATA = {
         "s2": "No, I am the cadet.",
         "q": "Who is the second speaker?",
         "a": "He is the cadet."
-      }
+      },
+      "s1_hl": "Are you the [[third officer]]?",
+      "s1_cn": "你是[[三副]]吗？",
+      "s2_hl": "No, I am the [[cadet]].",
+      "s2_cn": "不是，我是[[实习生]]。",
+      "q_cn": "[[第二说话人]]是谁？"
     },
     {
       "id": "B38",
@@ -1529,7 +1714,12 @@ window.SAILOR_DATA = {
         "s2": "Good morning, third officer.",
         "q": "Who is the first speaker?",
         "a": "He is the third officer."
-      }
+      },
+      "s1_hl": "Good morning.",
+      "s1_cn": "早上好（无职位词，听第二句称呼）。",
+      "s2_hl": "Good morning, [[third officer]].",
+      "s2_cn": "早上好，[[三副]]。",
+      "q_cn": "[[第一说话人]]是谁？"
     },
     {
       "id": "B39",
@@ -1562,7 +1752,12 @@ window.SAILOR_DATA = {
         "s2": "On the bridge.",
         "q": "Where is the master?",
         "a": "He is on the bridge."
-      }
+      },
+      "s1_hl": "[[Where]] can I find the [[master]]?",
+      "s1_cn": "我在[[哪儿]]能找到[[船长]]？",
+      "s2_hl": "[[On the bridge]].",
+      "s2_cn": "在[[驾驶台]]。",
+      "q_cn": "船长在[[哪里]]？"
     },
     {
       "id": "B40",
@@ -1593,7 +1788,12 @@ window.SAILOR_DATA = {
         "s2": "He is in his cabin.",
         "q": "Where is the chief officer?",
         "a": "He is in his cabin."
-      }
+      },
+      "s1_hl": "[[Where]] is the [[chief officer]]?",
+      "s1_cn": "[[大副]]在[[哪里]]？",
+      "s2_hl": "He is [[in his cabin]].",
+      "s2_cn": "他在[[他的舱室/房间里]]。",
+      "q_cn": "大副在[[哪里]]？"
     },
     {
       "id": "B41",
@@ -1624,7 +1824,12 @@ window.SAILOR_DATA = {
         "s2": "I want to see your captain.",
         "q": "Who does the visitor want to see?",
         "a": "He is looking for the captain."
-      }
+      },
+      "s1_hl": "Who are you [[looking for]]?",
+      "s1_cn": "你在[[找]]谁？",
+      "s2_hl": "I want to see your [[captain]].",
+      "s2_cn": "我想见你们的[[船长]]。",
+      "q_cn": "访客[[想见谁]]？"
     },
     {
       "id": "B42",
@@ -1655,7 +1860,12 @@ window.SAILOR_DATA = {
         "s2": "Chief officer.",
         "q": "Who is the man looking for?",
         "a": "He is looking for the chief officer."
-      }
+      },
+      "s1_hl": "Excuse me. Who are you [[looking for]]?",
+      "s1_cn": "打扰一下，你在[[找]]谁？",
+      "s2_hl": "[[Chief officer]].",
+      "s2_cn": "找[[大副]]。",
+      "q_cn": "这个人在[[找谁]]？"
     },
     {
       "id": "B43",
@@ -1686,7 +1896,12 @@ window.SAILOR_DATA = {
         "s2": "Yes, here you are.",
         "q": "What should be shown?",
         "a": "ID card."
-      }
+      },
+      "s1_hl": "Can I see your [[ID card]]?",
+      "s1_cn": "我可以看一下你的[[身份证件]]吗？",
+      "s2_hl": "Yes, here you are.",
+      "s2_cn": "好的，给你。",
+      "q_cn": "应该[[出示]]什么证件？"
     },
     {
       "id": "B44",
@@ -1717,7 +1932,12 @@ window.SAILOR_DATA = {
         "s2": "Yes, here you are.",
         "q": "What is the duty crew checking?",
         "a": "ID card."
-      }
+      },
+      "s1_hl": "Can I see your [[ID card]]?",
+      "s1_cn": "我可以看一下你的[[身份证件]]吗？",
+      "s2_hl": "Yes, here you are.",
+      "s2_cn": "好的，给你。",
+      "q_cn": "值班船员正在[[检查]]什么？"
     },
     {
       "id": "B45",
@@ -1748,7 +1968,12 @@ window.SAILOR_DATA = {
         "s2": "OK.",
         "q": "What is the crew doing?",
         "a": "He is asking the visitor to sign his name."
-      }
+      },
+      "s1_hl": "Please [[sign your name]] on the [[visitor log]].",
+      "s1_cn": "请在[[访客记录簿]]上[[签名]]。",
+      "s2_hl": "OK.",
+      "s2_cn": "好的（无信息内容）。",
+      "q_cn": "[[船员正在做什么]]？"
     },
     {
       "id": "B46",
@@ -1779,7 +2004,12 @@ window.SAILOR_DATA = {
         "s2": "OK.",
         "q": "What should the visitor do?",
         "a": "Sign his name."
-      }
+      },
+      "s1_hl": "Please [[sign your name]] here.",
+      "s1_cn": "请在这里[[签名]]。",
+      "s2_hl": "OK.",
+      "s2_cn": "好的（无信息内容）。",
+      "q_cn": "[[访客应该做什么]]？"
     },
     {
       "id": "G01",
@@ -1810,7 +2040,12 @@ window.SAILOR_DATA = {
         "s2": "I am the immigration officer, I want to see your captain.",
         "q": "Who is the visitor?",
         "a": "The immigration officer."
-      }
+      },
+      "s1_hl": "What can I do for you?",
+      "s1_cn": "请问有什么可以帮您？（梯口礼貌问候）",
+      "s2_hl": "I am the [[immigration officer]], I want to see your [[captain]].",
+      "s2_cn": "我是[[移民局官员]]，我想见你们[[船长]]。",
+      "q_cn": "[[来访者 / 第二说话人]]是谁？"
     },
     {
       "id": "G02",
@@ -1841,7 +2076,12 @@ window.SAILOR_DATA = {
         "s2": "I am the immigration officer, I want to see your captain.",
         "q": "Who does the immigration officer want to see?",
         "a": "He wants to see the captain."
-      }
+      },
+      "s1_hl": "What can I do for you?",
+      "s1_cn": "请问有什么可以帮您？（梯口礼貌问候）",
+      "s2_hl": "I am the [[immigration officer]], I want to see your [[captain]].",
+      "s2_cn": "我是[[移民局官员]]，我想见你们[[船长]]。",
+      "q_cn": "移民局官员[[想见谁]]？"
     },
     {
       "id": "G03",
@@ -1872,7 +2112,12 @@ window.SAILOR_DATA = {
         "s2": "I am the customs officer, I want to see your captain.",
         "q": "Who is the second speaker?",
         "a": "The customs officer."
-      }
+      },
+      "s1_hl": "What can I do for you?",
+      "s1_cn": "请问有什么可以帮您？（梯口礼貌问候）",
+      "s2_hl": "I am the [[customs officer]], I want to see your [[captain]].",
+      "s2_cn": "我是[[海关官员]]，我想见你们[[船长]]。",
+      "q_cn": "[[来访者 / 第二说话人]]是谁？"
     },
     {
       "id": "G04",
@@ -1903,7 +2148,12 @@ window.SAILOR_DATA = {
         "s2": "I am the customs officer, I want to see your captain.",
         "q": "Who does the customs officer want to see?",
         "a": "He wants to see the captain."
-      }
+      },
+      "s1_hl": "What can I do for you?",
+      "s1_cn": "请问有什么可以帮您？（梯口礼貌问候）",
+      "s2_hl": "I am the [[customs officer]], I want to see your [[captain]].",
+      "s2_cn": "我是[[海关官员]]，我想见你们[[船长]]。",
+      "q_cn": "海关官员[[想见谁]]？"
     },
     {
       "id": "G05",
@@ -1934,7 +2184,12 @@ window.SAILOR_DATA = {
         "s2": "I am the quarantine officer, I want to see your captain.",
         "q": "Who is the visitor?",
         "a": "The quarantine officer."
-      }
+      },
+      "s1_hl": "What can I do for you?",
+      "s1_cn": "请问有什么可以帮您？（梯口礼貌问候）",
+      "s2_hl": "I am the [[quarantine officer]], I want to see your [[captain]].",
+      "s2_cn": "我是[[检疫官员]]，我想见你们[[船长]]。",
+      "q_cn": "[[来访者 / 第二说话人]]是谁？"
     },
     {
       "id": "G06",
@@ -1965,7 +2220,12 @@ window.SAILOR_DATA = {
         "s2": "I am the quarantine officer, I want to see your captain.",
         "q": "Who does the quarantine officer want to see?",
         "a": "He wants to see the captain."
-      }
+      },
+      "s1_hl": "What can I do for you?",
+      "s1_cn": "请问有什么可以帮您？（梯口礼貌问候）",
+      "s2_hl": "I am the [[quarantine officer]], I want to see your [[captain]].",
+      "s2_cn": "我是[[检疫官员]]，我想见你们[[船长]]。",
+      "q_cn": "检疫官员[[想见谁]]？"
     },
     {
       "id": "G07",
@@ -1998,7 +2258,12 @@ window.SAILOR_DATA = {
         "s2": "I am the P S C officer, I want to see your captain.",
         "q": "Who is the second speaker?",
         "a": "The P S C officer."
-      }
+      },
+      "s1_hl": "What can I do for you?",
+      "s1_cn": "请问有什么可以帮您？（梯口礼貌问候）",
+      "s2_hl": "I am the [[PSC officer]], I want to see your [[captain]].",
+      "s2_cn": "我是 [[PSC 检查官]]，我想见你们[[船长]]。",
+      "q_cn": "[[来访者 / 第二说话人]]是谁？"
     },
     {
       "id": "G08",
@@ -2029,7 +2294,12 @@ window.SAILOR_DATA = {
         "s2": "I am the P S C officer, I want to see your captain.",
         "q": "Who does the P S C officer want to see?",
         "a": "He wants to see the captain."
-      }
+      },
+      "s1_hl": "What can I do for you?",
+      "s1_cn": "请问有什么可以帮您？（梯口礼貌问候）",
+      "s2_hl": "I am the [[PSC officer]], I want to see your [[captain]].",
+      "s2_cn": "我是 [[PSC 检查官]]，我想见你们[[船长]]。",
+      "q_cn": "PSC 检查官[[想见谁]]？"
     },
     {
       "id": "G09",
@@ -2060,7 +2330,12 @@ window.SAILOR_DATA = {
         "s2": "I am the agent, I want to see your captain.",
         "q": "Who is the visitor?",
         "a": "He is the agent."
-      }
+      },
+      "s1_hl": "What can I do for you?",
+      "s1_cn": "请问有什么可以帮您？（梯口礼貌问候）",
+      "s2_hl": "I am the [[agent]], I want to see your [[captain]].",
+      "s2_cn": "我是[[船舶代理]]，我想见你们[[船长]]。",
+      "q_cn": "[[来访者 / 第二说话人]]是谁？"
     },
     {
       "id": "G10",
@@ -2091,7 +2366,12 @@ window.SAILOR_DATA = {
         "s2": "I am the agent, I want to see your captain.",
         "q": "Who does the agent want to see?",
         "a": "He wants to see the captain."
-      }
+      },
+      "s1_hl": "What can I do for you?",
+      "s1_cn": "请问有什么可以帮您？（梯口礼貌问候）",
+      "s2_hl": "I am the [[agent]], I want to see your [[captain]].",
+      "s2_cn": "我是[[船舶代理]]，我想见你们[[船长]]。",
+      "q_cn": "船舶代理[[想见谁]]？"
     },
     {
       "id": "G11",
@@ -2124,7 +2404,12 @@ window.SAILOR_DATA = {
         "s2": "Good morning, I am the foreman.",
         "q": "Who is the second speaker?",
         "a": "He is the foreman."
-      }
+      },
+      "s1_hl": "Good morning, sir.",
+      "s1_cn": "早上好，先生。",
+      "s2_hl": "Good morning, I am the [[foreman]].",
+      "s2_cn": "早上好，我是[[工头]]。",
+      "q_cn": "[[来访者 / 第二说话人]]是谁？"
     },
     {
       "id": "E01",
@@ -2155,7 +2440,12 @@ window.SAILOR_DATA = {
         "s2": "Leading nine o'clock.",
         "q": "How is the chain leading?",
         "a": "Nine o'clock."
-      }
+      },
+      "s1_hl": "How is the [[chain]] [[leading]]?",
+      "s1_cn": "[[锚链]][[走向]]如何？",
+      "s2_hl": "Leading [[nine o'clock]].",
+      "s2_cn": "锚链指向[[九点钟方向]]。",
+      "q_cn": "锚链走向[[如何]]？"
     },
     {
       "id": "E02",
@@ -2186,7 +2476,12 @@ window.SAILOR_DATA = {
         "s2": "6 shackles in water, sir.",
         "q": "How many shackles in water?",
         "a": "6 shackles."
-      }
+      },
+      "s1_hl": "How many [[shackles]] [[in water]]?",
+      "s1_cn": "有几[[节锚链]][[在水中]]？",
+      "s2_hl": "[[6 shackles]] in water, sir.",
+      "s2_cn": "有 [[6 节锚链]]在水中，长官。",
+      "q_cn": "有[[多少]]节锚链在水中？"
     },
     {
       "id": "E03",
@@ -2217,7 +2512,12 @@ window.SAILOR_DATA = {
         "s2": "4 shackles are left.",
         "q": "How many shackles are left?",
         "a": "4 shackles."
-      }
+      },
+      "s1_hl": "How many [[shackles]] are [[left]]?",
+      "s1_cn": "还[[剩下]]几[[节锚链]]？",
+      "s2_hl": "[[4 shackles]] are left.",
+      "s2_cn": "还剩 [[4 节锚链]]。",
+      "q_cn": "还剩[[多少]]节锚链？"
     },
     {
       "id": "E04",
@@ -2250,7 +2550,12 @@ window.SAILOR_DATA = {
         "s2": "Both anchors stand by, sir.",
         "q": "What is the order?",
         "a": "Stand by both anchors."
-      }
+      },
+      "s1_hl": "[[Stand by]] [[both anchors]] for [[letting go]].",
+      "s1_cn": "[[备好]][[双锚]]准备[[抛锚]]。",
+      "s2_hl": "[[Both anchors]] [[stand by]], sir.",
+      "s2_cn": "[[双锚]]已[[备好]]，长官。",
+      "q_cn": "下达的[[指令]]是什么？"
     },
     {
       "id": "E05",
@@ -2283,7 +2588,12 @@ window.SAILOR_DATA = {
         "s2": "Port anchor is ready, sir.",
         "q": "What is the order?",
         "a": "Stand by port anchor."
-      }
+      },
+      "s1_hl": "[[Stand by]] [[port anchor]] for [[letting go]].",
+      "s1_cn": "[[备好]][[左锚]]准备[[抛锚]]。",
+      "s2_hl": "[[Port anchor]] is [[ready]], sir.",
+      "s2_cn": "[[左锚]]已[[准备好]]，长官。",
+      "q_cn": "下达的[[指令]]是什么？"
     },
     {
       "id": "E06",
@@ -2316,7 +2626,12 @@ window.SAILOR_DATA = {
         "s2": "Windlass in gear, sir.",
         "q": "What is the order?",
         "a": "Put the windlass in gear."
-      }
+      },
+      "s1_hl": "Put the [[windlass]] [[in gear]].",
+      "s1_cn": "把[[起锚机]][[合上离合器]]。",
+      "s2_hl": "[[Windlass]] [[in gear]], sir.",
+      "s2_cn": "[[起锚机]]已[[合上离合器]]，长官。",
+      "q_cn": "下达的[[指令]]是什么？"
     },
     {
       "id": "E07",
@@ -2347,7 +2662,12 @@ window.SAILOR_DATA = {
         "s2": "Yes. The anchor is brought up.",
         "q": "What is the state of the anchor?",
         "a": "It is brought up."
-      }
+      },
+      "s1_hl": "Is it [[brought up]]?",
+      "s1_cn": "锚已经[[抓底/受力]]了吗？",
+      "s2_hl": "Yes. The anchor is [[brought up]].",
+      "s2_cn": "是的，锚已经[[抓底/受力]]了。",
+      "q_cn": "锚的[[状态]]是什么？"
     },
     {
       "id": "E08",
@@ -2380,7 +2700,12 @@ window.SAILOR_DATA = {
         "s2": "Copy that, single up forward.",
         "q": "What are they doing?",
         "a": "Single up forward."
-      }
+      },
+      "s1_hl": "[[Single up]] [[forward]].",
+      "s1_cn": "[[船首]][[解成单绑]]。",
+      "s2_hl": "Copy that, [[single up]] [[forward]].",
+      "s2_cn": "收到，[[船首]][[解成单绑]]。",
+      "q_cn": "他们正在[[做什么]]？"
     },
     {
       "id": "E09",
@@ -2413,7 +2738,12 @@ window.SAILOR_DATA = {
         "s2": "Copy that stand by head lines for letting go.",
         "q": "Which lines will be let go?",
         "a": "The head lines."
-      }
+      },
+      "s1_hl": "[[Stand by]] the [[head lines]] for [[letting go]].",
+      "s1_cn": "[[准备好]][[解]][[头缆]]。",
+      "s2_hl": "Copy that stand by [[head lines]] for [[letting go]].",
+      "s2_cn": "收到，准备好[[解]][[头缆]]。",
+      "q_cn": "要解[[哪几根缆绳]]？"
     },
     {
       "id": "E10",
@@ -2444,7 +2774,12 @@ window.SAILOR_DATA = {
         "s2": "The ship's name is Huang He.",
         "q": "What is the ship's name?",
         "a": "Huang He."
-      }
+      },
+      "s1_hl": "What is the [[ship's name]]?",
+      "s1_cn": "请问[[船名]]叫什么？",
+      "s2_hl": "The ship's name is [[HuangHe]].",
+      "s2_cn": "船名是[[黄河号（HuangHe）]]。",
+      "q_cn": "这艘船的[[船名]]是什么？"
     },
     {
       "id": "E11",
@@ -2475,7 +2810,12 @@ window.SAILOR_DATA = {
         "s2": "It's the second of May.",
         "q": "What is the date they are talking?",
         "a": "Second of May."
-      }
+      },
+      "s1_hl": "What is the [[date]] today?",
+      "s1_cn": "今天是几月几号（[[日期]]）？",
+      "s2_hl": "It's the [[second of May]].",
+      "s2_cn": "今天是[[五月二号]]。",
+      "q_cn": "他们谈论的是什么[[日期]]？"
     },
     {
       "id": "E12",
@@ -2506,7 +2846,12 @@ window.SAILOR_DATA = {
         "s2": "It's Thursday.",
         "q": "What day are they talking?",
         "a": "Thursday."
-      }
+      },
+      "s1_hl": "What [[day]] is today?",
+      "s1_cn": "今天是[[星期几]]？",
+      "s2_hl": "It's [[Thursday]].",
+      "s2_cn": "今天是[[星期四]]。",
+      "q_cn": "他们谈论的是[[星期几]]？"
     },
     {
       "id": "E13",
@@ -2537,7 +2882,12 @@ window.SAILOR_DATA = {
         "s2": "OK, follow me.",
         "q": "Who does the first speaker want to see?",
         "a": "Chief officer."
-      }
+      },
+      "s1_hl": "Excuse me, may I see your [[chief / second / third officer]]?",
+      "s1_cn": "打扰一下，我能见一下你们的[[大副 / 二副 / 三副]]吗？",
+      "s2_hl": "OK, [[follow me]] / I will [[call him]] for you.",
+      "s2_cn": "好的，[[跟我来]] / 我去帮你[[叫他]]。",
+      "q_cn": "[[第一说话人]]想见谁？"
     },
     {
       "id": "E14",
@@ -2568,7 +2918,12 @@ window.SAILOR_DATA = {
         "s2": "Upstairs, please. It's on the fourth floor.",
         "q": "Who does the first speaker want to see?",
         "a": "Chief officer."
-      }
+      },
+      "s1_hl": "Where is the [[chief officer's]] [[cabin]]?",
+      "s1_cn": "[[大副]]的[[房间/舱室]]在哪里？",
+      "s2_hl": "[[Upstairs]], please. It's on the [[fourth floor]].",
+      "s2_cn": "请[[上楼]]，在[[四楼]]。",
+      "q_cn": "[[第一说话人]]想见谁？"
     },
     {
       "id": "E15",
@@ -2599,7 +2954,12 @@ window.SAILOR_DATA = {
         "s2": "Upstairs, please. It's on the fourth floor.",
         "q": "What are they talking about?",
         "a": "The way to the chief officer's cabin."
-      }
+      },
+      "s1_hl": "Where is the [[chief officer's]] [[cabin]]?",
+      "s1_cn": "[[大副]]的[[房间/舱室]]在哪里？",
+      "s2_hl": "[[Upstairs]], please. It's on the [[fourth floor]].",
+      "s2_cn": "请[[上楼]]，在[[四楼]]。",
+      "q_cn": "他们正在[[谈论什么]]？"
     },
     {
       "id": "E16",
@@ -2632,7 +2992,12 @@ window.SAILOR_DATA = {
         "s2": "Upstairs, please. It's on the second floor.",
         "q": "Which floor is the galley on?",
         "a": "The second floor."
-      }
+      },
+      "s1_hl": "Where is the [[galley]]?",
+      "s1_cn": "[[船上厨房]]在哪里？",
+      "s2_hl": "[[Upstairs]], please. It's on the [[second floor]].",
+      "s2_cn": "请[[上楼]]，在[[二楼]]。",
+      "q_cn": "厨房在[[哪一层]]？"
     },
     {
       "id": "E17",
@@ -2663,7 +3028,12 @@ window.SAILOR_DATA = {
         "s2": "Upstairs, please. It's on the second floor.",
         "q": "What are they talking about?",
         "a": "The way to the galley."
-      }
+      },
+      "s1_hl": "Where is the [[galley]]?",
+      "s1_cn": "[[船上厨房]]在哪里？",
+      "s2_hl": "[[Upstairs]], please. It's on the [[second floor]].",
+      "s2_cn": "请[[上楼]]，在[[二楼]]。",
+      "q_cn": "他们正在[[谈论什么]]？"
     },
     {
       "id": "E18",
@@ -2694,7 +3064,12 @@ window.SAILOR_DATA = {
         "s2": "The visibility is poor now.",
         "q": "What are they talking about?",
         "a": "They are talking about the visibility."
-      }
+      },
+      "s1_hl": "How is the [[visibility]]?",
+      "s1_cn": "现在的[[能见度]]怎么样？",
+      "s2_hl": "The [[visibility]] is [[poor]] now.",
+      "s2_cn": "现在[[能见度]][[很差]]。",
+      "q_cn": "他们正在[[谈论什么]]？"
     },
     {
       "id": "E19",
@@ -2725,7 +3100,12 @@ window.SAILOR_DATA = {
         "s2": "It's 11 knots.",
         "q": "What is the speed?",
         "a": "It's 11 knots."
-      }
+      },
+      "s1_hl": "What is the [[speed]]?",
+      "s1_cn": "现在的[[航速]]是多少？",
+      "s2_hl": "It's [[11 knots]].",
+      "s2_cn": "航速是 [[11 节]]。",
+      "q_cn": "现在的[[航速]]是多少？"
     },
     {
       "id": "E20",
@@ -2756,7 +3136,12 @@ window.SAILOR_DATA = {
         "s2": "Thank you.",
         "q": "What is the crew doing?",
         "a": "He is showing the way."
-      }
+      },
+      "s1_hl": "[[Follow me]] sir, [[this way]] please.",
+      "s1_cn": "先生请[[跟我来]]，[[这边]]请。",
+      "s2_hl": "Thank you.",
+      "s2_cn": "谢谢你。",
+      "q_cn": "[[船员正在做什么]]？"
     },
     {
       "id": "E21",
@@ -2787,7 +3172,12 @@ window.SAILOR_DATA = {
         "s2": "Yes. Coffee with milk. May I take a look at your menu, please.",
         "q": "Where does this conversation probably take place?",
         "a": "In the restaurant."
-      }
+      },
+      "s1_hl": "Good evening, sir. What would you like?",
+      "s1_cn": "晚上好先生，请问您想点些什么？",
+      "s2_hl": "Yes. [[Coffee]] with milk. May I take a look at your [[menu]], please.",
+      "s2_cn": "好的，一杯加奶[[咖啡]]。能给我看一下[[菜单]]吗？",
+      "q_cn": "这段对话可能[[发生在哪里]]？"
     },
     {
       "id": "P01",
@@ -2818,7 +3208,12 @@ window.SAILOR_DATA = {
         "s2": null,
         "q": "What is she doing?",
         "a": "She is putting on the lifejacket."
-      }
+      },
+      "s1_hl": null,
+      "s1_cn": null,
+      "s2_hl": null,
+      "s2_cn": null,
+      "q_cn": "[[她]]正在做什么？"
     },
     {
       "id": "P02",
@@ -2849,7 +3244,12 @@ window.SAILOR_DATA = {
         "s2": null,
         "q": "What is he doing?",
         "a": "He is sounding the fire alarm."
-      }
+      },
+      "s1_hl": null,
+      "s1_cn": null,
+      "s2_hl": null,
+      "s2_cn": null,
+      "q_cn": "[[他]]正在做什么？"
     },
     {
       "id": "P03",
@@ -2880,7 +3280,12 @@ window.SAILOR_DATA = {
         "s2": null,
         "q": "What are they doing?",
         "a": "Lowering the rescue boat."
-      }
+      },
+      "s1_hl": null,
+      "s1_cn": null,
+      "s2_hl": null,
+      "s2_cn": null,
+      "q_cn": "他们正在[[做什么]]？"
     },
     {
       "id": "P04",
@@ -2911,7 +3316,12 @@ window.SAILOR_DATA = {
         "s2": null,
         "q": "What are they doing?",
         "a": "They are checking the life rafts."
-      }
+      },
+      "s1_hl": null,
+      "s1_cn": null,
+      "s2_hl": null,
+      "s2_cn": null,
+      "q_cn": "他们正在[[做什么]]？"
     },
     {
       "id": "P05",
@@ -2942,7 +3352,12 @@ window.SAILOR_DATA = {
         "s2": null,
         "q": "What are they doing?",
         "a": "They are having a fire fighting drill."
-      }
+      },
+      "s1_hl": null,
+      "s1_cn": null,
+      "s2_hl": null,
+      "s2_cn": null,
+      "q_cn": "他们正在[[做什么]]？"
     },
     {
       "id": "P06",
@@ -2973,7 +3388,12 @@ window.SAILOR_DATA = {
         "s2": null,
         "q": "What are they doing?",
         "a": "They are boarding the lifeboat."
-      }
+      },
+      "s1_hl": null,
+      "s1_cn": null,
+      "s2_hl": null,
+      "s2_cn": null,
+      "q_cn": "他们正在[[做什么]]？"
     },
     {
       "id": "P07",
@@ -3004,7 +3424,12 @@ window.SAILOR_DATA = {
         "s2": null,
         "q": "What's happening on the vessel?",
         "a": "The vessel is on fire."
-      }
+      },
+      "s1_hl": null,
+      "s1_cn": null,
+      "s2_hl": null,
+      "s2_cn": null,
+      "q_cn": "这艘[[船]]上发生了什么？"
     },
     {
       "id": "P08",
@@ -3035,7 +3460,12 @@ window.SAILOR_DATA = {
         "s2": null,
         "q": "What is the seaman doing?",
         "a": "He is opening or closing the hatch cover."
-      }
+      },
+      "s1_hl": null,
+      "s1_cn": null,
+      "s2_hl": null,
+      "s2_cn": null,
+      "q_cn": "这名[[水手]]正在做什么？"
     },
     {
       "id": "P09",
@@ -3066,7 +3496,12 @@ window.SAILOR_DATA = {
         "s2": null,
         "q": "What are the crew doing?",
         "a": "They are going to the muster station."
-      }
+      },
+      "s1_hl": null,
+      "s1_cn": null,
+      "s2_hl": null,
+      "s2_cn": null,
+      "q_cn": "[[船员们]]正在做什么？"
     },
     {
       "id": "P10",
@@ -3097,7 +3532,12 @@ window.SAILOR_DATA = {
         "s2": null,
         "q": "What are they doing?",
         "a": "Having a boat drill."
-      }
+      },
+      "s1_hl": null,
+      "s1_cn": null,
+      "s2_hl": null,
+      "s2_cn": null,
+      "q_cn": "他们正在[[做什么]]？"
     },
     {
       "id": "P11",
@@ -3128,7 +3568,12 @@ window.SAILOR_DATA = {
         "s2": null,
         "q": "What are they doing?",
         "a": "Lowering lifeboat. Or, having abandon ship drill."
-      }
+      },
+      "s1_hl": null,
+      "s1_cn": null,
+      "s2_hl": null,
+      "s2_cn": null,
+      "q_cn": "他们正在[[做什么]]？"
     },
     {
       "id": "P12",
@@ -3159,7 +3604,12 @@ window.SAILOR_DATA = {
         "s2": null,
         "q": "What happened?",
         "a": "Man overboard."
-      }
+      },
+      "s1_hl": null,
+      "s1_cn": null,
+      "s2_hl": null,
+      "s2_cn": null,
+      "q_cn": "[[发生什么事]]了？"
     }
   ]
 };

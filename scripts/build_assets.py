@@ -32,6 +32,8 @@ import wave
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
+from translations import Q_TRANS, S1_TRANS, S2_TRANS
+
 BASE_DIR = Path(__file__).resolve().parent.parent
 WORKSPACE_DIR = BASE_DIR.parent
 SOURCE_JSON = WORKSPACE_DIR / "值班水手英语场景题库_邪修版.json"
@@ -300,6 +302,34 @@ def prepare_questions(raw_data: dict) -> Tuple[List[dict], Dict[str, str]]:
             "q": unique_clips[c_q] if c_q else None,
             "a": unique_clips[c_a] if c_a else None,
         }
+
+        # 附加逐句双语关键词高亮与中文翻译（严格校验全覆盖）
+        if q.get("s1"):
+            if q["s1"] not in S1_TRANS:
+                raise KeyError(f"缺少 S1 翻译 ({qid}): {q['s1']}")
+            q["s1_hl"], q["s1_cn"] = S1_TRANS[q["s1"]]
+        else:
+            q["s1_hl"], q["s1_cn"] = None, None
+
+        if q.get("s2"):
+            if q["s2"] not in S2_TRANS:
+                raise KeyError(f"缺少 S2 翻译 ({qid}): {q['s2']}")
+            q["s2_hl"], q["s2_cn"] = S2_TRANS[q["s2"]]
+        else:
+            q["s2_hl"], q["s2_cn"] = None, None
+
+        if q.get("question"):
+            if q["question"] not in Q_TRANS:
+                raise KeyError(f"缺少 Q 翻译 ({qid}): {q['question']}")
+            q["q_cn"] = Q_TRANS[q["question"]]
+        else:
+            q["q_cn"] = None
+
+        for field_name in ("s1_hl", "s1_cn", "s2_hl", "s2_cn", "q_cn"):
+            val = q.get(field_name)
+            if val and val.count("[[") != val.count("]]"):
+                raise ValueError(f"高亮括号不匹配 ({qid}.{field_name}): {val}")
+
         processed.append(q)
 
     return processed, unique_clips
@@ -695,6 +725,7 @@ def print_normalization_audit(questions: List[dict]) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description="构建值班水手盲听速通工具音频与数据")
     parser.add_argument("--playlists-only", action="store_true", help="跳过 TTS 合成，仅重新拼接锁屏合集与 data.js")
+    parser.add_argument("--data-only", action="store_true", help="跳过 TTS 与合集拼接，仅重新生成 data.js（复用已有合集元信息）")
     parser.add_argument("--s1", default="ryan", choices=list(VOICE_BY_SLUG.keys()), help="锁屏合集 S1 音色")
     parser.add_argument("--s2", default="guy", choices=list(VOICE_BY_SLUG.keys()), help="锁屏合集 S2 音色")
     parser.add_argument("--q", default="jenny", choices=list(VOICE_BY_SLUG.keys()), help="锁屏合集考官 Q & 答案 A 音色")
@@ -703,11 +734,24 @@ def main() -> None:
 
     if not SOURCE_JSON.exists():
         sys.exit(f"找不到题库源文件: {SOURCE_JSON}")
-    if not shutil.which("ffmpeg"):
-        sys.exit("未找到 ffmpeg，请先确保 ffmpeg 在 PATH 中。")
 
     raw_data = json.loads(SOURCE_JSON.read_text(encoding="utf-8"))
     questions, unique_clips = prepare_questions(raw_data)
+
+    if args.data_only:
+        if not DATA_JS_PATH.exists():
+            sys.exit("尚未生成 data.js，请先运行完整构建。")
+        old_raw = DATA_JS_PATH.read_text(encoding="utf-8")
+        old_data = json.loads(old_raw.split("window.SAILOR_DATA = ", 1)[1].rstrip(";\n "))
+        playlists = old_data["playlists"]
+        default_voices = old_data["meta"]["defaultVoices"]
+        write_data_js(raw_data, questions, playlists, default_voices)
+        print("✅ 已仅重新生成 data.js（含 90 题全量逐句翻译与双语关键词标注）！")
+        return
+
+    if not shutil.which("ffmpeg"):
+        sys.exit("未找到 ffmpeg，请先确保 ffmpeg 在 PATH 中。")
+
     print_normalization_audit(questions)
 
     if not args.playlists_only:
